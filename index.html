@@ -9,7 +9,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
-<meta name="app-version" content="2026.12.20.183">
+<meta name="app-version" content="2026.12.20.184">
 <meta name="apple-mobile-web-app-title" content="Food Diary">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <style>
@@ -1614,7 +1614,7 @@ try{ (()=>{ const s=JSON.parse(localStorage.getItem('food_log_snap')||'null'), d
    and food/_access.json (who owns each profile and who it's shared with).
    ===================================================================== */
 /* ---------- storage ---------- */
-const KEY='food_log_v1', APP_VERSION='2026.12.20.183';     // stamped by the build: date.build
+const KEY='food_log_v1', APP_VERSION='2026.12.20.184';     // stamped by the build: date.build
 let DB=null, STORE='local';
 /* Debugging: run localStorage.setItem('food_log_debug','1') and reload. Failures that are
    otherwise handled quietly are then logged with their area: [STORE] [SYNC] [LIST] [SCAN] [OFFLINE]. */
@@ -5539,19 +5539,51 @@ const OIL=window.OIL=(()=>{
     if(alive){ braf=requestAnimationFrame(bframe); }
     else { braf=0; bs=[]; bx.clearRect(0,0,W,H); bc.remove(); bc=null; }
   }
-  function leaves(root){
-    const out=[];
+  /* What turns to dust: food names and details whole, and elsewhere only the digits of numbers. Each
+     character is drawn once more, unseen, at the exact place and in the exact font it has on screen,
+     and the specks come from the pixels of its strokes, never from the blank space around it. */
+  let gc=null,gx=null;
+  const FOOD='.fiw,.lw,.ri';
+  function leaves(root,glyph){
+    const out=[], rg=document.createRange();
+    if(glyph){ if(!gc){ gc=document.createElement('canvas'); gx=gc.getContext('2d',{willReadFrequently:true}); }
+      gc.width=Math.ceil(W); gc.height=Math.ceil(H); gx.clearRect(0,0,W,H); gx.fillStyle='#fff'; gx.textBaseline='alphabetic'; }
     const walk=n=>{
       for(const e of n.children){
+        if(e.id==='oilDust'||e.classList.contains('rghost')) continue;      // the faded copies of the old rows are not what's on screen
         const cs=getComputedStyle(e);
-        if(cs.display==='none'||cs.visibility==='hidden'||+cs.opacity===0||e.id==='oilDust') continue;
-        const txt=[...e.childNodes].filter(x=>x.nodeType===3).map(x=>x.textContent).join('').trim();
-        if(txt && (/\d/.test(txt) || e.closest('.fiw,.lw,.ri'))){   // only foods and numbers turn to dust
-          const r=e.getBoundingClientRect(); if(r.width>1 && r.height>1 && r.bottom>0 && r.top<H && r.right>0 && r.left<W) out.push([r,cs.color,false,txt]); }
+        if(cs.display==='none'||cs.visibility==='hidden'||+cs.opacity===0) continue;
+        const nodes=[...e.childNodes].filter(x=>x.nodeType===3 && x.textContent.trim());
+        const txt=nodes.map(x=>x.textContent).join('').trim(), food=!!e.closest(FOOD);
+        if(txt && (food || /\d/.test(txt))){
+          const r=e.getBoundingClientRect();
+          if(r.width>1 && r.height>1 && r.bottom>0 && r.top<H && r.right>0 && r.left<W){
+            const L={r,col:cs.color,txt,boxes:[]};
+            if(glyph){
+              const up=cs.textTransform==='uppercase', fs=parseFloat(cs.fontSize)||14;
+              gx.font=cs.fontStyle+' '+cs.fontWeight+' '+cs.fontSize+' '+cs.fontFamily;
+              for(const tn of nodes){ const t=tn.textContent;
+                for(let i=0;i<t.length;i++){ let ch=t[i];
+                  if(/\s/.test(ch) || (!food && !/[\d.,]/.test(ch))) continue;     // outside the foods, only the numbers
+                  rg.setStart(tn,i); rg.setEnd(tn,i+1); const q=rg.getClientRects()[0];
+                  if(!q || q.width<.5 || q.bottom<0 || q.top>H) continue;
+                  if(up) ch=ch.toUpperCase();
+                  const m=gx.measureText(ch), fa=m.fontBoundingBoxAscent||fs*.8, fd=m.fontBoundingBoxDescent||fs*.2;
+                  gx.fillText(ch,q.left,q.top+(q.height-(fa+fd))/2+fa);
+                  L.boxes.push([q.left|0,q.top|0,Math.ceil(q.width)+1,Math.ceil(q.height)+1]); } }
+            }
+            out.push(L);
+          }
+        }
         walk(e);
       }
     };
-    walk(root); return out;
+    walk(root);
+    if(glyph && out.length){ const d=gx.getImageData(0,0,gc.width,gc.height).data, gw=gc.width;
+      for(const L of out){ L.pts=[];
+        for(const [x0,y0,w,h] of L.boxes) for(let y=Math.max(0,y0);y<Math.min(gc.height,y0+h);y++) for(let x=Math.max(0,x0);x<Math.min(gw,x0+w);x++)
+          if(d[(y*gw+x)*4+3]>90) L.pts.push(x,y); } }
+    return out;
   }
   /* diff: true when the screen changes in place (a day, the planner): only what isn't there any more, or has
      changed, turns to dust; words and numbers that stay where they were are left alone */
@@ -5559,28 +5591,28 @@ const OIL=window.OIL=(()=>{
     if(!on() || still() || document.hidden) return;
     W=innerWidth; H=innerHeight; DPR=Math.min(2,window.devicePixelRatio||1);
     const R=(Array.isArray(roots)?roots:[roots]).filter(Boolean);
-    const L=[]; R.forEach(r=>L.push(...leaves(r)));
-    if(diff){ requestAnimationFrame(()=>{ const now=[]; R.forEach(r=>{ if(r.isConnected) now.push(...leaves(r)); });
-      dust(L.filter(([r,,,t])=>!now.some(([q,,,u])=>u===t && Math.abs(q.left-r.left)<8 && Math.abs(q.top-r.top)<8)),dir); }); return; }
+    const L=[]; R.forEach(r=>L.push(...leaves(r,true)));
+    if(diff){ requestAnimationFrame(()=>{ const now=[]; R.forEach(r=>{ if(r.isConnected) now.push(...leaves(r,false)); });
+      dust(L.filter(a=>!now.some(b=>b.txt===a.txt && Math.abs(b.r.left-a.r.left)<8 && Math.abs(b.r.top-a.r.top)<8)),dir); }); return; }
     dust(L,dir);
   }
   function dust(L,dir){
-    if(!L.length) return;
-    let area=0; L.forEach(([r])=>area+=r.width*r.height);
-    const budget=Math.min(2000,Math.max(120,area/14));
-    for(const [r,col,solid] of L){
-      const n=Math.max(2,Math.round(budget*(r.width*r.height)/(area||1)*(solid?.5:1)));
-      const c=/rgba?\(([^)]+)\)/.exec(col), rgb=c?c[1].split(',').slice(0,3).join(','):'240,240,246';
-      for(let i=0;i<n;i++){
-        const x=r.left+Math.random()*r.width, y=r.top+Math.random()*r.height;
+    let total=0; L.forEach(l=>total+=l.pts.length/2);
+    if(!total) return;
+    const keep=Math.min(1,2400/total);
+    for(const l of L){
+      const c=/rgba?\(([^)]+)\)/.exec(l.col), rgb=c?c[1].split(',').slice(0,3).join(','):'240,240,246';
+      for(let i=0;i<l.pts.length;i+=2){
+        if(Math.random()>keep) continue;
+        const x=l.pts[i]+.5, y=l.pts[i+1]+.5;
         const lead=dir<0?x/W:1-x/W;                                  // the side the wind blows toward goes first
-        const gold=Math.random()<.18;
+        const gold=Math.random()<.14;
         bs.push({x,y,t:-(lead*110+Math.random()*40),life:rnd(420,760),ph:rnd(0,6.3),
           vx:dir*rnd(6,30),vy:rnd(-24,8),ax:dir*rnd(10,50),ay:rnd(-40,-6),
-          r:rnd(.6,1.7),a:rnd(.55,1),c:gold?'rgb(255,214,160)':'rgb('+rgb+')'});
+          r:rnd(.7,1.4),a:rnd(.6,1),c:gold?'rgb(255,214,160)':'rgb('+rgb+')'});
       }
     }
-    if(bs.length>5200) bs.splice(0,bs.length-5200);
+    if(bs.length>6000) bs.splice(0,bs.length-6000);
     if(!bc){ bc=document.createElement('canvas'); bc.id='oilBurst'; bc.setAttribute('aria-hidden','true'); bc.width=W*DPR; bc.height=H*DPR; bx=bc.getContext('2d'); document.body.appendChild(bc); }
     if(!braf){ blt=performance.now(); braf=requestAnimationFrame(bframe); }
     boost=Math.max(boost,4);
