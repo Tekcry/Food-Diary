@@ -9,7 +9,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
-<meta name="app-version" content="2026.12.20.178">
+<meta name="app-version" content="2026.12.20.179">
 <meta name="apple-mobile-web-app-title" content="Food Diary">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <style>
@@ -1491,11 +1491,17 @@ html.oil.lg[data-theme] body:has(.veil) #oilDust{z-index:69}   /* above the page
 html.oil.lg[data-theme] #pbar{padding-left:31px;padding-right:31px}
 html.oil.lg[data-theme] .logrow span{color:var(--dimmer)}
 /* frosted panels: the dust drifts behind the text, not through it */
-html.oil.lg[data-theme] .card.meal{background:rgba(12,12,18,.58) !important;border:1px solid rgba(255,255,255,.08) !important;border-radius:14px !important;
-  -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+html.oil.lg[data-theme] .card.meal{background:rgba(12,12,18,.4) !important;border:1px solid rgba(255,255,255,.08) !important;border-radius:14px !important;
+  -webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
 html.oil.lg[data-theme] .card.intake{padding:12px 15px 4px !important;margin:0}
 html.oil.lg[data-theme] .card.meal{padding:2px 14px 4px !important;margin:10px 0 0 !important}
 html.oil.lg[data-theme] .card.meal .logrow{border-bottom:0}
+/* bottom bars: no frames, just the labels over a soft fade; LOG is the big one */
+html.oil.lg[data-theme] .bnav::before{background:linear-gradient(180deg,rgba(8,8,12,0),rgba(8,8,12,.88) 55%) !important;border-radius:0 !important;inset:-26px -30px -40px !important;box-shadow:none !important;border:0 !important}
+html.oil.lg[data-theme] .sheet>.sbar>.sbr::before{background:linear-gradient(180deg,rgba(8,8,12,0),rgba(8,8,12,.88) 55%) !important;border-radius:0 !important;inset:-26px -30px -40px !important;box-shadow:none !important}
+html.oil.lg[data-theme] .bnlog,html.oil.lg[data-theme] .sheet>.sbar>.sbr .btn:not(.ghost):not(.armed),html.oil.lg[data-theme] .seccar::before{background:none !important;border-color:transparent !important;box-shadow:none !important}
+html.oil.lg[data-theme] .bnlog b{font-size:20px !important;font-weight:300 !important}
+html.oil.lg[data-theme] .bnlog i{font-size:15px !important;font-weight:600;letter-spacing:.14em}
 /* pages: each opens out of a blur and fades back into one */
 @media (prefers-reduced-motion: no-preference){
   html.oil.lg[data-theme] .sheet.sheet:not(.out):not(.cut){animation:oilin .3s ease both}
@@ -1594,7 +1600,7 @@ try{ (()=>{ const s=JSON.parse(localStorage.getItem('food_log_snap')||'null'), d
    and food/_access.json (who owns each profile and who it's shared with).
    ===================================================================== */
 /* ---------- storage ---------- */
-const KEY='food_log_v1', APP_VERSION='2026.12.20.178';     // stamped by the build: date.build
+const KEY='food_log_v1', APP_VERSION='2026.12.20.179';     // stamped by the build: date.build
 let DB=null, STORE='local';
 /* Debugging: run localStorage.setItem('food_log_debug','1') and reload. Failures that are
    otherwise handled quietly are then logged with their area: [STORE] [SYNC] [LIST] [SCAN] [OFFLINE]. */
