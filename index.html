@@ -9,7 +9,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
-<meta name="app-version" content="2026.12.20.179">
+<meta name="app-version" content="2026.12.20.180">
 <meta name="apple-mobile-web-app-title" content="Food Diary">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <style>
@@ -1502,6 +1502,9 @@ html.oil.lg[data-theme] .sheet>.sbar>.sbr::before{background:linear-gradient(180
 html.oil.lg[data-theme] .bnlog,html.oil.lg[data-theme] .sheet>.sbar>.sbr .btn:not(.ghost):not(.armed),html.oil.lg[data-theme] .seccar::before{background:none !important;border-color:transparent !important;box-shadow:none !important}
 html.oil.lg[data-theme] .bnlog b{font-size:20px !important;font-weight:300 !important}
 html.oil.lg[data-theme] .bnlog i{font-size:15px !important;font-weight:600;letter-spacing:.14em}
+/* the date and tab bar come back the moment a page closes: iOS can be late re-checking :has(), so the lock class decides */
+html.oil.lg[data-theme] body:not(.locked):not(.selecting):not(#_):not(#__) :is(.bnav,header.hx){visibility:visible;transition:visibility 0s}
+html.oil.lg[data-theme] body:not(.locked):not(.selecting):not(#_):not(#__) :is(.bnav>button,header.hx>.hnav){opacity:1}
 /* pages: each opens out of a blur and fades back into one */
 @media (prefers-reduced-motion: no-preference){
   html.oil.lg[data-theme] .sheet.sheet:not(.out):not(.cut){animation:oilin .3s ease both}
@@ -1600,7 +1603,7 @@ try{ (()=>{ const s=JSON.parse(localStorage.getItem('food_log_snap')||'null'), d
    and food/_access.json (who owns each profile and who it's shared with).
    ===================================================================== */
 /* ---------- storage ---------- */
-const KEY='food_log_v1', APP_VERSION='2026.12.20.179';     // stamped by the build: date.build
+const KEY='food_log_v1', APP_VERSION='2026.12.20.180';     // stamped by the build: date.build
 let DB=null, STORE='local';
 /* Debugging: run localStorage.setItem('food_log_debug','1') and reload. Failures that are
    otherwise handled quietly are then logged with their area: [STORE] [SYNC] [LIST] [SCAN] [OFFLINE]. */
