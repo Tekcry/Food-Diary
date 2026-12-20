@@ -9,7 +9,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
-<meta name="app-version" content="2026.12.20.181">
+<meta name="app-version" content="2026.12.20.182">
 <meta name="apple-mobile-web-app-title" content="Food Diary">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <style>
@@ -1614,7 +1614,7 @@ try{ (()=>{ const s=JSON.parse(localStorage.getItem('food_log_snap')||'null'), d
    and food/_access.json (who owns each profile and who it's shared with).
    ===================================================================== */
 /* ---------- storage ---------- */
-const KEY='food_log_v1', APP_VERSION='2026.12.20.181';     // stamped by the build: date.build
+const KEY='food_log_v1', APP_VERSION='2026.12.20.182';     // stamped by the build: date.build
 let DB=null, STORE='local';
 /* Debugging: run localStorage.setItem('food_log_debug','1') and reload. Failures that are
    otherwise handled quietly are then logged with their area: [STORE] [SYNC] [LIST] [SCAN] [OFFLINE]. */
@@ -5520,7 +5520,7 @@ const OIL=window.OIL=(()=>{
   addEventListener('pointerdown',e=>pt(e.clientX,e.clientY),{passive:true});
   addEventListener('resize',()=>{ if(cv) size(); });
   document.addEventListener('visibilitychange',()=>{ if(document.hidden) stop(true); else sync(); });
-  /* Blowing away: whatever is leaving breaks into fine dust that the wind carries off, -1 to the left
+  /* Dissolving: whatever is leaving breaks into fine dust that drifts a little and fades where it stood, -1 to the left
      (going forward), +1 to the right (coming back). The specks come from the leaving words, numbers and
      bars themselves, so the page seems to come apart where it stood. */
   let bc=null,bx=null,bs=[],braf=0,blt=0;
@@ -5531,7 +5531,7 @@ const OIL=window.OIL=(()=>{
     for(const p of bs){
       p.t+=dt*1000; if(p.t<0){ alive++; continue; }
       const k=p.t/p.life; if(k>=1) continue; alive++;
-      p.vx+=p.ax*dt; p.vy+=(p.ay+Math.sin(p.t/90+p.ph)*120)*dt;
+      p.vx+=p.ax*dt; p.vy+=(p.ay+Math.sin(p.t/140+p.ph)*24)*dt;
       p.x+=p.vx*dt; p.y+=p.vy*dt;
       bx.globalAlpha=p.a*(1-k)*(1-k*.4); bx.fillStyle=p.c;
       const r=p.r*(1-k*.5); bx.fillRect(p.x-r/2,p.y-r/2,r,r);
@@ -5567,8 +5567,8 @@ const OIL=window.OIL=(()=>{
         const x=r.left+Math.random()*r.width, y=r.top+Math.random()*r.height;
         const lead=dir<0?x/W:1-x/W;                                  // the side the wind blows toward goes first
         const gold=Math.random()<.18;
-        bs.push({x,y,t:-(lead*130+Math.random()*40),life:rnd(320,620),ph:rnd(0,6.3),
-          vx:dir*rnd(160,520),vy:rnd(-90,40),ax:dir*rnd(500,1400),ay:rnd(-160,-20),
+        bs.push({x,y,t:-(lead*110+Math.random()*40),life:rnd(420,760),ph:rnd(0,6.3),
+          vx:dir*rnd(6,30),vy:rnd(-24,8),ax:dir*rnd(10,50),ay:rnd(-40,-6),
           r:rnd(.6,1.7),a:rnd(.55,1),c:gold?'rgb(255,214,160)':'rgb('+rgb+')'});
       }
     }
