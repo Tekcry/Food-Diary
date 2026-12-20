@@ -9,7 +9,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
-<meta name="app-version" content="2026.12.20.182">
+<meta name="app-version" content="2026.12.20.183">
 <meta name="apple-mobile-web-app-title" content="Food Diary">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <style>
@@ -1508,20 +1508,20 @@ html.oil.lg[data-theme] body:not(.locked):not(.selecting):not(#_):not(#__) :is(.
 /* pages: each opens out of a blur and fades back into one */
 @media (prefers-reduced-motion: no-preference){
   html.oil.lg[data-theme] .sheet.sheet:not(.out):not(.cut){animation:oilin .3s ease both}
-  html.oil.lg[data-theme] .sheet.sheet.out{animation:oildis .3s cubic-bezier(.4,0,.6,1) both}
+  html.oil.lg[data-theme] .sheet.sheet.out{animation:oilout .22s ease both}
   html.oil.lg[data-theme] .oildis{animation:oildis .3s cubic-bezier(.4,0,.6,1) both}
   html.oil.lg[data-theme] .sheet.cut:not(.out)>:not(.sbar){animation:oilfade .3s ease both}
 }
 @keyframes oilin{from{opacity:0;filter:blur(12px);transform:scale(.985)}}
 @keyframes oilout{to{opacity:0;filter:blur(12px);transform:scale(.985)}}
 /* dissolving: a soft edge sweeps across in the wind's direction and takes the page with it */
-html.oil.lg[data-theme] :is(.sheet.out,.oildis){-webkit-mask-image:linear-gradient(90deg,transparent 40%,#000 60%);mask-image:linear-gradient(90deg,transparent 40%,#000 60%);
+html.oil.lg[data-theme] .oildis{-webkit-mask-image:linear-gradient(90deg,transparent 40%,#000 60%);mask-image:linear-gradient(90deg,transparent 40%,#000 60%);
   -webkit-mask-size:250% 100%;mask-size:250% 100%;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat}
-html.oil.lg[data-theme] .back:is(.sheet.out,.oildis){-webkit-mask-image:linear-gradient(90deg,#000 40%,transparent 60%);mask-image:linear-gradient(90deg,#000 40%,transparent 60%)}
+html.oil.lg[data-theme] .back.oildis{-webkit-mask-image:linear-gradient(90deg,#000 40%,transparent 60%);mask-image:linear-gradient(90deg,#000 40%,transparent 60%)}
 @keyframes oildis{from{-webkit-mask-position:100% 0;mask-position:100% 0}to{-webkit-mask-position:0 0;mask-position:0 0;opacity:.6}}
 @keyframes oildisb{from{-webkit-mask-position:0 0;mask-position:0 0}to{-webkit-mask-position:100% 0;mask-position:100% 0;opacity:.6}}
 @media (prefers-reduced-motion: no-preference){
-  html.oil.lg[data-theme] .back.sheet.sheet.out,html.oil.lg[data-theme] .back.oildis{animation:oildisb .3s cubic-bezier(.4,0,.6,1) both}
+  html.oil.lg[data-theme] .back.oildis{animation:oildisb .3s cubic-bezier(.4,0,.6,1) both}
 }
 #oilBurst{position:fixed;left:0;top:0;width:100vw;height:100vh;z-index:400;pointer-events:none}
 @keyframes oilfade{from{opacity:0;filter:blur(10px)}}
@@ -1614,7 +1614,7 @@ try{ (()=>{ const s=JSON.parse(localStorage.getItem('food_log_snap')||'null'), d
    and food/_access.json (who owns each profile and who it's shared with).
    ===================================================================== */
 /* ---------- storage ---------- */
-const KEY='food_log_v1', APP_VERSION='2026.12.20.182';     // stamped by the build: date.build
+const KEY='food_log_v1', APP_VERSION='2026.12.20.183';     // stamped by the build: date.build
 let DB=null, STORE='local';
 /* Debugging: run localStorage.setItem('food_log_debug','1') and reload. Failures that are
    otherwise handled quietly are then logged with their area: [STORE] [SYNC] [LIST] [SCAN] [OFFLINE]. */
@@ -2639,7 +2639,7 @@ function setSheet(html,stack){
   OIL.stir();
   const wrap=document.getElementById('sheetWrap');
   const had=!!wrap.querySelector('.veil:not(.out)');
-  if(window.OIL && OIL.on()){ const from=had?topSheet():null; const els=from?[from]:[$('main'),document.querySelector('header.hx')]; OIL.blow(els,-1); if(!from) OIL.erode(els,-1); }   // going forward: what was showing blows away to the left
+  if(window.OIL && OIL.on()){ const from=had?topSheet():null; const els=from?[from]:[$('main'),document.querySelector('header.hx')]; OIL.blow(els,-1); }   // going forward: what was showing blows away to the left
   const tmp=document.createElement('div'); tmp.innerHTML=html;
   const nv=tmp.querySelector('.veil'), ns=tmp.querySelector('.sheet');
   if(!had && ns) ns.classList.add('fromdash');   // 149: opened from the dashboard (an X-only bar draws in from the full bar)
@@ -3376,7 +3376,7 @@ function openMealEdit(c,name,o){
    plan card saves it under a name, loads a saved one, or clears it; the groceries card adds up
    what to buy. Plans belong to each profile, and a saved plan can be shared with another. */
 function togglePlan(){
-  if(window.OIL && OIL.on()) OIL.blow([$('main'),$('dCal')],PLAN?1:-1);
+  if(window.OIL && OIL.on()) OIL.blow($('main'),PLAN?1:-1,true);
   FILLROW.was=null; dropSelect(); closeSheet(); document.body.scrollTop=0;
   const snap=!calm() && $('main') && $('main').animate?daySnap(true):null;     // 170: to and from the planner changes in place, the way changing day does
   PLAN=!PLAN;
@@ -3956,7 +3956,7 @@ function dayAnim(sn){
   });
 }
 function goDay(d,wash){
-  if(window.OIL && OIL.on() && d!==DAY) OIL.blow($('main'),d>DAY?-1:1);   // the old day blows away: left to go forward, right to go back
+  if(window.OIL && OIL.on() && d!==DAY) OIL.blow($('main'),d>DAY?-1:1,true);   // the old day blows away: left to go forward, right to go back
   const snap=!PLAN && !calm() && $('main') && $('main').animate?daySnap():null;
   DAY=d; FOLLOW=d===today(); DB.fold={}; FILLROW.was=null;             // a new day starts with every section open
   dropSelect(); closeSheet(); render();
@@ -5545,21 +5545,29 @@ const OIL=window.OIL=(()=>{
       for(const e of n.children){
         const cs=getComputedStyle(e);
         if(cs.display==='none'||cs.visibility==='hidden'||+cs.opacity===0||e.id==='oilDust') continue;
-        const own=[...e.childNodes].some(x=>x.nodeType===3 && x.textContent.trim());
-        const solid=e.matches('.mseg b.on,svg,input,.fld,.btn,button.rtt,button.qadd');
-        if(own||solid){ const r=e.getBoundingClientRect(); if(r.width>1 && r.height>1 && r.bottom>0 && r.top<H && r.right>0 && r.left<W) out.push([r,cs.color,solid&&!own]); if(solid&&!own) continue; }
+        const txt=[...e.childNodes].filter(x=>x.nodeType===3).map(x=>x.textContent).join('').trim();
+        if(txt && (/\d/.test(txt) || e.closest('.fiw,.lw,.ri'))){   // only foods and numbers turn to dust
+          const r=e.getBoundingClientRect(); if(r.width>1 && r.height>1 && r.bottom>0 && r.top<H && r.right>0 && r.left<W) out.push([r,cs.color,false,txt]); }
         walk(e);
       }
     };
     walk(root); return out;
   }
-  function blow(roots,dir){
+  /* diff: true when the screen changes in place (a day, the planner): only what isn't there any more, or has
+     changed, turns to dust; words and numbers that stay where they were are left alone */
+  function blow(roots,dir,diff){
     if(!on() || still() || document.hidden) return;
-    if(!sprites) mk();
     W=innerWidth; H=innerHeight; DPR=Math.min(2,window.devicePixelRatio||1);
-    const L=[]; (Array.isArray(roots)?roots:[roots]).forEach(r=>{ if(r) L.push(...leaves(r)); });
+    const R=(Array.isArray(roots)?roots:[roots]).filter(Boolean);
+    const L=[]; R.forEach(r=>L.push(...leaves(r)));
+    if(diff){ requestAnimationFrame(()=>{ const now=[]; R.forEach(r=>{ if(r.isConnected) now.push(...leaves(r)); });
+      dust(L.filter(([r,,,t])=>!now.some(([q,,,u])=>u===t && Math.abs(q.left-r.left)<8 && Math.abs(q.top-r.top)<8)),dir); }); return; }
+    dust(L,dir);
+  }
+  function dust(L,dir){
+    if(!L.length) return;
     let area=0; L.forEach(([r])=>area+=r.width*r.height);
-    const budget=Math.min(2600,Math.max(400,area/30));
+    const budget=Math.min(2000,Math.max(120,area/14));
     for(const [r,col,solid] of L){
       const n=Math.max(2,Math.round(budget*(r.width*r.height)/(area||1)*(solid?.5:1)));
       const c=/rgba?\(([^)]+)\)/.exec(col), rgb=c?c[1].split(',').slice(0,3).join(','):'240,240,246';
