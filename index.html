@@ -9,7 +9,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
-<meta name="app-version" content="2026.12.20.172">
+<meta name="app-version" content="2026.12.20.173">
 <meta name="apple-mobile-web-app-title" content="Food Diary">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <style>
@@ -1450,6 +1450,74 @@ html.oil.lg[data-theme] .bnlog,html.oil.lg[data-theme] .sheet>.sbar>.sbr .btn:no
   background:linear-gradient(#0e0d14,#0e0d14) padding-box,var(--holo) border-box;box-shadow:none !important}
 html.oil.lg[data-theme] .seccar::before{border:1px solid transparent;background:linear-gradient(#0e0d14,#0e0d14) padding-box,var(--holo) border-box;box-shadow:none}
 html.oil.lg[data-theme] .bnav::before{background:rgba(12,11,17,.72)}
+/* matching the concept: Saira Semi Condensed throughout (loaded when Oil is on; the system font until
+   it arrives or when offline), thin big numbers, small spaced capitals for labels */
+html.oil[data-theme]{--serif:"Saira Semi Condensed",-apple-system,BlinkMacSystemFont,"Helvetica Neue",sans-serif;--ui:var(--serif);--mono:var(--serif)}
+html.oil.lg[data-theme] #bolt{display:none}
+html.oil.lg[data-theme] .eyebrow{font-size:13px;font-weight:500;letter-spacing:.04em;text-transform:uppercase;color:#fff}
+/* intake: one big light number, a small caps line under it, the three macros side by side */
+html.oil.lg[data-theme] .card.intake>h3,html.oil.lg[data-theme] .card.intake>.mseg{display:none}
+html.oil.lg[data-theme] .kline{flex-wrap:wrap;align-items:baseline;gap:0 6px;margin-top:2px}
+html.oil.lg[data-theme] .kc{flex:0 0 100%;font-size:30px;font-weight:300;line-height:1;letter-spacing:0;color:#f3f1fa;text-shadow:none}
+html.oil.lg[data-theme] .kof,html.oil.lg[data-theme] .krem,html.oil.lg[data-theme] #dfix .krem .rv,html.oil.lg[data-theme] .krem .rl{display:inline;margin:0;padding:0;font-size:9.5px !important;line-height:1.6;letter-spacing:.2em;color:var(--dimmer);text-align:left}
+html.oil.lg[data-theme] .kof{margin-top:6px}
+html.oil.lg[data-theme] .krem::before{content:'\00b7  '}
+html.oil.lg[data-theme] .krem .rl::before{content:' '}
+html.oil.lg[data-theme] .macros{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;border:0;margin-top:14px;padding:0}
+html.oil.lg[data-theme] .mac{display:flex;flex-direction:column;align-items:stretch;gap:0;padding:0}
+html.oil.lg[data-theme] .mac .ml{order:1;font-size:10px;letter-spacing:.2em;color:var(--dimmer)}
+html.oil.lg[data-theme] .mac .mv{order:2;display:block;font-size:11px;color:var(--tx);margin:2px 0 6px}
+html.oil.lg[data-theme] .mac .mv i{display:none}
+html.oil.lg[data-theme] .mac .mseg{order:3;margin:0}
+/* weight: one line, the sparkline in the spectrum */
+html.oil.lg[data-theme] .wcard{padding:10px 0 !important;border-top:1px solid var(--cardline);border-bottom:1px solid var(--cardline);margin:6px 0 4px}
+html.oil.lg[data-theme] .wline{grid-template-columns:auto minmax(0,1fr) auto;grid-template-rows:auto auto;column-gap:14px;row-gap:0;margin:0}
+html.oil.lg[data-theme] .wline>h3{grid-area:1/1;font-size:14px;font-weight:400;letter-spacing:0;text-transform:none;color:var(--tx);margin:0}
+html.oil.lg[data-theme] .wline>svg{grid-area:1/2/3/3;height:24px;width:100%}
+html.oil.lg[data-theme] .wa{display:contents}
+html.oil.lg[data-theme] .wa span:first-child{grid-area:2/1;font-size:9.5px;letter-spacing:.2em;color:var(--dimmer)}
+html.oil.lg[data-theme] .wa b{grid-area:1/3/3/4;align-self:center;font-size:16px;color:var(--tx);margin:0}
+html.oil.lg[data-theme] .wa span:last-child{display:none}
+html.oil.lg[data-theme] svg.wg .ln{stroke:url(#oilg) !important;stroke-width:1.5}
+html.oil.lg[data-theme] svg.wg.mini .dot,html.oil.lg[data-theme] svg.wg.mini .avg{display:none}
+/* meals: small dim headings, plain rows, the per-meal macros left out */
+html.oil.lg[data-theme] .card.meal{padding:0 0 4px;margin:0}
+html.oil.lg[data-theme] #dfix .card{padding-left:0;padding-right:0}
+html.oil.lg[data-theme] .fiw{margin-left:0;margin-right:0}
+html.oil.lg[data-theme] #main .card.meal .fiw .fi{padding-left:0;padding-right:0;background:transparent;border-color:transparent}
+html.oil.lg[data-theme] #main .card.meal .mhl .mt,html.oil.lg[data-theme] .card.meal .mfold{display:none !important}
+html.oil.lg[data-theme] .mh{min-height:30px}
+html.oil.lg[data-theme] .fi{padding:6px 0;min-height:43px}
+html.oil.lg[data-theme] .fi .fnm{font-size:14px;color:var(--tx)}
+html.oil.lg[data-theme] .fi .fsb{font-size:11px;color:var(--dimmer)}
+html.oil.lg[data-theme] .fi .fk{font-size:13px;color:var(--dimmer)}
+html.oil.lg[data-theme] .logrow{border:0;border-bottom:1px solid var(--hair);border-radius:0;height:32px;padding:0}
+html.oil.lg[data-theme] .logrow span{font-size:11px;letter-spacing:.08em;color:#4f4d5e}
+html.oil.lg[data-theme] .logrow b{width:auto;font-size:13px;color:#4f4d5e;justify-content:flex-start}
+html.oil.lg[data-theme] .logrow span{flex:0 0 auto;margin-right:6px}
+/* the day at the bottom, as in the concept */
+html.oil.lg[data-theme] #hdrT{font-size:17px;font-weight:400}
+html.oil.lg[data-theme] header.hx .sub{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--dimmer)}
+html.oil.lg[data-theme] .harr{color:#fff}
+/* the bar: words only, LOG a capsule ring */
+html.oil.lg[data-theme] .bnav svg{display:none}
+html.oil.lg[data-theme] .bnav i{font-size:9px;letter-spacing:.08em;font-style:normal}
+html.oil.lg[data-theme] .bnlog{border-radius:25px}
+html.oil.lg[data-theme] .bnlog{flex-direction:row;gap:5px}
+html.oil.lg[data-theme] .bnlog b{font-size:13px;font-weight:400;line-height:1}
+/* sheets: plain rows on the dust, rings for the controls that matter */
+html.oil.lg[data-theme] .srow{background:transparent !important;border:0;border-bottom:1px solid var(--hair);border-radius:0 !important;box-shadow:none !important;padding:12px 0}
+html.oil.lg[data-theme] .rlist .lw .ri{background:transparent;border-radius:0;box-shadow:none !important;border-bottom:1px solid var(--hair)}
+html.oil.lg[data-theme] .mpick button{background:transparent;box-shadow:none !important;border:1px solid transparent;color:var(--dimmer)}
+html.oil.lg[data-theme] .mpick button.on{color:#fff;background:linear-gradient(#0e0d14,#0e0d14) padding-box,var(--holo) border-box}
+html.oil.lg[data-theme] .srch .fld{background:linear-gradient(#0c0b11,#0c0b11) padding-box,linear-gradient(115deg,rgba(240,143,208,.5),rgba(143,214,245,.5),rgba(168,143,245,.5)) border-box;border:1px solid transparent;box-shadow:none !important}
+html.oil.lg[data-theme] :is(.rtt,.qadd){color:#fff;border:1px solid transparent;background:linear-gradient(#0e0d14,#0e0d14) padding-box,var(--holo) border-box;box-shadow:none !important}
+html.oil.lg[data-theme] .sheet>.sbar>.sbr::before{background:rgba(10,10,15,.72);box-shadow:0 0 0 1px rgba(255,255,255,.06) !important}
+/* planner: hairline buttons and a borderless groceries block, like the concept */
+html.oil.lg[data-theme] #plcard .btn,html.oil.lg[data-theme] #groc .btn{background:transparent !important;border:1px solid rgba(255,255,255,.14) !important;border-radius:999px;color:var(--tx);box-shadow:none !important}
+html.oil.lg[data-theme] #plcard .fld.pn{background:transparent;border:1px solid rgba(255,255,255,.14);border-radius:999px}
+html.oil.lg[data-theme] #groc.card{background:transparent !important;border:0 !important;border-top:1px solid rgba(255,255,255,.08) !important;border-radius:0 !important;padding-left:0;padding-right:0;box-shadow:none !important}
+html.oil.lg[data-theme] #groc .msh{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--dim)}
 /* pages: each opens out of a blur and fades back into one */
 @media (prefers-reduced-motion: no-preference){
   html.oil.lg[data-theme] .sheet.sheet:not(.out):not(.cut){animation:oilin .3s ease both}
@@ -1472,7 +1540,8 @@ function applyTheme(t){
   if(!['crt','light','dark','auto','oil'].includes(t)) t='auto';   // nothing chosen, or not a theme: Auto
   const r=document.documentElement, h=t==='oil', v=h?'dark':t==='auto'?(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'):t;
   r.dataset.theme=v; r.classList.toggle('ios',v!=='crt'); r.classList.toggle('lg',v==='light'||v==='dark');   // lg: the Liquid Glass material, Light or Dark
-  r.classList.toggle('oil',h);                                       // Oil slick (beta): Dark underneath, its own look on top
+  r.classList.toggle('oil',h);
+  if(h && !document.getElementById('oilFont')){ const l=document.createElement('link'); l.id='oilFont'; l.rel='stylesheet'; l.href='https://fonts.googleapis.com/css2?family=Saira+Semi+Condensed:wght@300;400;500;600;700&display=swap'; document.head.appendChild(l); }                                       // Oil slick (beta): Dark underneath, its own look on top
   if(window.OIL) OIL.sync();
   document.querySelector('meta[name=theme-color]').content=h?'#08080c':{crt:'#020a05',light:'#f1f3f9',dark:'#07080b'}[v]||'#07080b';
   /* An opaque status bar: the app starts below it, out of iOS 27's blur. iOS reads this once, when the
@@ -1518,6 +1587,7 @@ try{ (()=>{ const s=JSON.parse(localStorage.getItem('food_log_snap')||'null'), d
   <button class="btn ghost" id="selDel">[ DELETE ]</button><button class="btn" id="selGo">[ COPY TO… ]</button><button class="btn ghost sbx" id="selX" aria-label="Cancel"><svg class="xi" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
 <div id="sheetWrap"></div>
 <svg width="0" height="0" aria-hidden="true" focusable="false" style="position:absolute">
+  <linearGradient id="oilg" x1="0" x2="1" y1="0" y2="0"><stop offset="0" stop-color="#f08fd0"/><stop offset=".33" stop-color="#8fd6f5"/><stop offset=".66" stop-color="#a88ff5"/><stop offset="1" stop-color="#7fe8cf"/></linearGradient>
   <filter id="uiwarp" x="-30%" y="-12%" width="160%" height="124%" color-interpolation-filters="sRGB">
     <feTurbulence id="uiwarpNoise" type="fractalNoise" baseFrequency="0.002 0.09" numOctaves="2" seed="7" result="n"/>
     <feDisplacementMap id="uiwarpDisp" in="SourceGraphic" in2="n" scale="0" xChannelSelector="R" yChannelSelector="G"/>
@@ -1546,7 +1616,7 @@ try{ (()=>{ const s=JSON.parse(localStorage.getItem('food_log_snap')||'null'), d
    and food/_access.json (who owns each profile and who it's shared with).
    ===================================================================== */
 /* ---------- storage ---------- */
-const KEY='food_log_v1', APP_VERSION='2026.12.20.172';     // stamped by the build: date.build
+const KEY='food_log_v1', APP_VERSION='2026.12.20.173';     // stamped by the build: date.build
 let DB=null, STORE='local';
 /* Debugging: run localStorage.setItem('food_log_debug','1') and reload. Failures that are
    otherwise handled quietly are then logged with their area: [STORE] [SYNC] [LIST] [SCAN] [OFFLINE]. */
