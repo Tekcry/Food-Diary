@@ -9,7 +9,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
-<meta name="app-version" content="2026.12.20.185">
+<meta name="app-version" content="2026.12.21.186">
 <meta name="apple-mobile-web-app-title" content="Food Diary">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <style>
@@ -1505,6 +1505,11 @@ html.oil.lg[data-theme] .bnlog i{font-size:15px !important;font-weight:600;lette
 /* the date and tab bar come back the moment a page closes: iOS can be late re-checking :has(), so the lock class decides */
 html.oil.lg[data-theme] body:not(.locked):not(.selecting):not(#_):not(#__) :is(.bnav,header.hx){visibility:visible;transition:visibility 0s}
 html.oil.lg[data-theme] body:not(.locked):not(.selecting):not(#_):not(#__) :is(.bnav>button,header.hx>.hnav){opacity:1}
+/* moving between screens is done by the specks alone: pages appear and go at once, and every screen shares the same background */
+html.oil.lg[data-theme] .sheet.sheet,html.oil.lg[data-theme] .sheet>*,html.oil.lg[data-theme] .veil{animation:none !important}
+html.oil.lg[data-theme] #sheetWrap :is(.sheet,.veil).out{display:none !important}
+html.oil.lg[data-theme] .sheet.full{background:transparent !important}
+html.oil.lg[data-theme] body,html.oil.lg[data-theme] .veil.panel{background:#08080c !important}
 /* pages: each opens out of a blur and fades back into one */
 @media (prefers-reduced-motion: no-preference){
   html.oil.lg[data-theme] .sheet.sheet:not(.out):not(.cut){animation:oilin .3s ease both}
@@ -1614,7 +1619,7 @@ try{ (()=>{ const s=JSON.parse(localStorage.getItem('food_log_snap')||'null'), d
    and food/_access.json (who owns each profile and who it's shared with).
    ===================================================================== */
 /* ---------- storage ---------- */
-const KEY='food_log_v1', APP_VERSION='2026.12.20.185';     // stamped by the build: date.build
+const KEY='food_log_v1', APP_VERSION='2026.12.21.186';     // stamped by the build: date.build
 let DB=null, STORE='local';
 /* Debugging: run localStorage.setItem('food_log_debug','1') and reload. Failures that are
    otherwise handled quietly are then logged with their area: [STORE] [SYNC] [LIST] [SCAN] [OFFLINE]. */
@@ -2530,7 +2535,7 @@ function dcStop(){ if(DC.fin){ clearTimeout(DC.tm); DC.fin(); } }     // a new s
 function dcSettle(side){
   const d=DC.day, to=side?-side*DC.w:0, dist=Math.abs(to-DC.x);
   const fin=()=>{ DC.fin=null; dcClear(); if(side) goDay(d); };
-  if(calm() || !dist){ return fin(); }
+  if(calm() || !dist || (side && window.OIL && OIL.on())){ return fin(); }   // Oil slick: the date changes by the specks, not by sliding
   DC.fin=fin;
   dcPos(to,Math.round(160+dist/DC.w*140)+'ms cubic-bezier(.2,.8,.2,1)');
   DC.x=to; DC.tm=setTimeout(fin,Math.round(160+dist/DC.w*140)+30);
@@ -2639,7 +2644,7 @@ function setSheet(html,stack){
   OIL.stir();
   const wrap=document.getElementById('sheetWrap');
   const had=!!wrap.querySelector('.veil:not(.out)');
-  if(window.OIL && OIL.on()){ const from=had?topSheet():null; const els=from?[from]:[$('main'),document.querySelector('header.hx')]; OIL.blow(els,-1); }   // going forward: what was showing blows away to the left
+  if(window.OIL) OIL.begin(-1);                                  // Oil slick: the words fly to the new screen, flowing left going forward
   const tmp=document.createElement('div'); tmp.innerHTML=html;
   const nv=tmp.querySelector('.veil'), ns=tmp.querySelector('.sheet');
   if(!had && ns) ns.classList.add('fromdash');   // 149: opened from the dashboard (an X-only bar draws in from the full bar)
@@ -2685,7 +2690,7 @@ function popSheet(){
   if(SCAN.host && box.contains(SCAN.host)) stopScan();
   const under=[...wrap.querySelectorAll('.sheet')].filter(x=>x!==sh).pop();
   sfx('close');
-  if(window.OIL && OIL.on()){ OIL.blow(sh,1); sh.classList.add('back'); }   // coming back: it blows away to the right
+  if(window.OIL) OIL.begin(1);                                   // coming back: flowing right
   if(sh.classList.contains('full') && under && under.classList.contains('full')){ const was=barSnap(sh); box.remove(); panelHit(under); barMorph(was,under); BARPREV=was; return; }
   sh.classList.remove('cut'); sh.classList.add('out');
   box.querySelector('.veil').classList.add('out');
@@ -2700,7 +2705,7 @@ function closeSheet(){
   lock(false);
   if(!wrap.querySelector('.sheet')) return;
   sfx('close');
-  if(window.OIL && OIL.on()){ const tops=[...wrap.querySelectorAll('.sheet:not(.out)')]; OIL.blow(tops.slice(-1),1); tops.forEach(x=>x.classList.add('back')); }
+  if(window.OIL) OIL.begin(1);
   if(FRESH.size) setTimeout(render,120);                        // foods logged while a list was open glow now
   wrap.querySelectorAll('.sheet').forEach(s=>{ s.classList.remove('cut'); s.classList.add('out'); });
   wrap.querySelectorAll('.veil').forEach(v=>v.classList.add('out'));
@@ -3376,15 +3381,15 @@ function openMealEdit(c,name,o){
    plan card saves it under a name, loads a saved one, or clears it; the groceries card adds up
    what to buy. Plans belong to each profile, and a saved plan can be shared with another. */
 function togglePlan(){
-  if(window.OIL && OIL.on()) OIL.blow($('main'),PLAN?1:-1,true);
+  const om=window.OIL && OIL.begin(PLAN?1:-1);
   FILLROW.was=null; dropSelect(); closeSheet(); document.body.scrollTop=0;
-  const snap=!calm() && $('main') && $('main').animate?daySnap(true):null;     // 170: to and from the planner changes in place, the way changing day does
+  const snap=!om && !calm() && $('main') && $('main').animate?daySnap(true):null;     // 170: to and from the planner changes in place, the way changing day does
   PLAN=!PLAN;
   $('plan').classList.toggle('on',PLAN); $('bnDiary').classList.toggle('on',!PLAN);
   sfx(PLAN?'open':'close'); render();
   if(snap){ dayAnim(snap); const ex=$('dfix')&&$('dfix').lastElementChild, g=$('main').querySelector(':scope>.card:not(.meal)');   // the plan / weight card and the groceries: their words fade in
     [ex,g].forEach(c=>c&&c.querySelectorAll('*').forEach(e=>{ if(!e.children.length && e.textContent.trim()) e.animate([{opacity:0},{opacity:1}],{duration:260,delay:90,easing:'ease-out',fill:'backwards'}); })); }
-  else panelHit($('main'),$('hdrT'),$('hdrS'));
+  else if(!om) panelHit($('main'),$('hdrT'),$('hdrS'));
 }
 function planCard(){
   const pl=P().plan;
@@ -3956,12 +3961,12 @@ function dayAnim(sn){
   });
 }
 function goDay(d,wash){
-  if(window.OIL && OIL.on() && d!==DAY) OIL.blow($('main'),d>DAY?-1:1,true);   // the old day blows away: left to go forward, right to go back
-  const snap=!PLAN && !calm() && $('main') && $('main').animate?daySnap():null;
+  const om=d!==DAY && window.OIL && OIL.begin(d>DAY?-1:1);       // Oil slick: the words of the old day fly into the new one
+  const snap=!om && !PLAN && !calm() && $('main') && $('main').animate?daySnap():null;
   DAY=d; FOLLOW=d===today(); DB.fold={}; FILLROW.was=null;             // a new day starts with every section open
   dropSelect(); closeSheet(); render();
   if(snap) dayAnim(snap);
-  (wash?panelHit:warp)($('main'),$('dCal'));
+  if(!om) (wash?panelHit:warp)($('main'),$('dCal'));
 }
 
 /* ---------- weight ----------
@@ -5472,7 +5477,7 @@ function openFeedback(){
    under Reduce Motion. */
 const OIL=window.OIL=(()=>{
   const COL=[[255,206,140],[255,186,120],[255,220,170],[255,170,110],[255,240,220]];
-  let cv=null,cx=null,ps=[],raf=0,boost=1,px=null,py=null,ptT=0,lt=0,W=0,H=0,DPR=1,sprites=null;
+  let haze=null,cv=null,cx=null,ps=[],raf=0,boost=1,px=null,py=null,ptT=0,lt=0,W=0,H=0,DPR=1,sprites=null;
   const rnd=(a,b)=>a+Math.random()*(b-a), gauss=()=>(Math.random()+Math.random()+Math.random()-1.5)/1.5;
   const still=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
   const on=()=>document.documentElement.classList.contains('oil');
@@ -5495,7 +5500,11 @@ const OIL=window.OIL=(()=>{
     raf=requestAnimationFrame(frame);
     const dt=Math.min(.05,(t-lt)/1000||0); lt=t; boost=1+(boost-1)*Math.pow(.2,dt);
     const live=px!==null && t-ptT<1800;
-    cx.setTransform(DPR,0,0,DPR,0,0); cx.clearRect(0,0,W,H); cx.globalCompositeOperation='lighter';
+    cx.setTransform(DPR,0,0,DPR,0,0); cx.clearRect(0,0,W,H);
+    if(!haze || haze.width!==Math.round(W)){ haze=document.createElement('canvas'); haze.width=Math.round(W); haze.height=Math.round(H); const h=haze.getContext('2d');   // the faint cool haze low on the left
+      h.translate(W*.1,H*.92); h.scale(W*.7,H*.3); const g=h.createRadialGradient(0,0,0,0,0,1); g.addColorStop(0,'rgba(120,140,170,.16)'); g.addColorStop(.7,'rgba(120,140,170,0)'); h.fillStyle=g; h.fillRect(-2,-2,4,4); }
+    cx.globalCompositeOperation='source-over'; cx.globalAlpha=1; cx.drawImage(haze,0,0,W,H);
+    cx.globalCompositeOperation='lighter';
     for(const p of ps){
       p.x+=p.vx*boost*dt; p.y+=p.vy*boost*dt;
       if(p.x>W+p.r*2+10||p.y<-p.r*2-10) spawn(p,false);
@@ -5526,8 +5535,16 @@ const OIL=window.OIL=(()=>{
   let bc=null,bx=null,bs=[],braf=0,blt=0;
   function bframe(t){
     const dt=Math.min(.04,(t-blt)/1000||0); blt=t;
+    if(M.on && performance.now()>=M.end) reveal();                // the specks have landed: the real words take their place this same frame
     bx.setTransform(DPR,0,0,DPR,0,0); bx.clearRect(0,0,W,H); bx.globalCompositeOperation='lighter';
     let alive=0;
+    if(M.on){ alive++; bx.globalCompositeOperation='source-over';
+      for(const p of M.ps){
+        p.t+=dt*1000; const k=Math.max(0,Math.min(1,p.t/p.dur)), e=k<.5?4*k*k*k:1-Math.pow(-2*k+2,3)/2, w=Math.sin(Math.PI*k)*p.cu;
+        const x=p.x0+(p.x1-p.x0)*e+p.nx*w, y=p.y0+(p.y1-p.y0)*e+p.ny*w;
+        bx.globalAlpha=p.a; bx.fillStyle=p.c; bx.fillRect(x-p.r/2,y-p.r/2,p.r,p.r);
+      }
+      bx.globalCompositeOperation='lighter'; }
     for(const p of bs){
       p.t+=dt*1000; if(p.t<0){ alive++; continue; }
       const k=p.t/p.life; if(k>=1) continue; alive++;
@@ -5539,12 +5556,16 @@ const OIL=window.OIL=(()=>{
     if(alive){ braf=requestAnimationFrame(bframe); }
     else { braf=0; bs=[]; bx.clearRect(0,0,W,H); bc.remove(); bc=null; }
   }
+  function burstCanvas(){
+    if(!bc){ bc=document.createElement('canvas'); bc.id='oilBurst'; bc.setAttribute('aria-hidden','true'); bc.width=W*DPR; bc.height=H*DPR; bx=bc.getContext('2d'); document.body.appendChild(bc); }
+    if(!braf){ blt=performance.now(); braf=requestAnimationFrame(bframe); }
+  }
   /* What turns to dust: food names and details whole, and elsewhere only the digits of numbers. Each
      character is drawn once more, unseen, at the exact place and in the exact font it has on screen,
      and the specks come from the pixels of its strokes, never from the blank space around it. */
   let gc=null,gx=null;
   const FOOD='.fiw,.lw,.ri';
-  function leaves(root,glyph){
+  function leaves(root,glyph,all){
     const out=[], rg=document.createRange();
     if(glyph){ if(!gc){ gc=document.createElement('canvas'); gx=gc.getContext('2d',{willReadFrequently:true}); }
       if(gc.width!==Math.ceil(W)||gc.height!==Math.ceil(H)){ gc.width=Math.ceil(W); gc.height=Math.ceil(H); } gx.clearRect(0,0,gc.width,gc.height); gx.fillStyle='#fff'; gx.textBaseline='alphabetic'; }
@@ -5555,16 +5576,23 @@ const OIL=window.OIL=(()=>{
         if(cs.display==='none'||cs.visibility==='hidden'||+cs.opacity===0) continue;
         const nodes=[...e.childNodes].filter(x=>x.nodeType===3 && x.textContent.trim());
         const txt=nodes.map(x=>x.textContent).join('').trim(), food=!!e.closest(FOOD);
-        if(txt && (food || /\d/.test(txt))){
+        if(txt && (all || food || /\d/.test(txt))){
           const r=e.getBoundingClientRect();
           if(r.width>1 && r.height>1 && r.bottom>0 && r.top<H && r.right>0 && r.left<W){
-            const L={r,col:cs.color,txt,boxes:[]};
+            const L={r,col:cs.color,txt,boxes:[],el:e};
             if(glyph){
               const up=cs.textTransform==='uppercase', fs=parseFloat(cs.fontSize)||14;
               gx.font=cs.fontStyle+' '+cs.fontWeight+' '+cs.fontSize+' '+cs.fontFamily;
+              const ls=cs.letterSpacing, lsOK='letterSpacing' in gx; if(lsOK) gx.letterSpacing=ls==='normal'?'0px':ls;
               for(const tn of nodes){ const t=tn.textContent;
+                if((all||food) && (lsOK || ls==='normal' || ls==='0px') && !/^\s|\s$|\s\s/.test(t)){       // a word or line drawn whole: much quicker than letter by letter
+                  rg.selectNodeContents(tn); const qs=rg.getClientRects();
+                  if(qs.length===1){ const q=qs[0];
+                    if(q.width>=.5 && q.bottom>=0 && q.top<=H){ const tx=up?t.toUpperCase():t, m=gx.measureText(tx), fa=m.fontBoundingBoxAscent||fs*.8, fd=m.fontBoundingBoxDescent||fs*.2;
+                      gx.fillText(tx,q.left,q.top+(q.height-(fa+fd))/2+fa); L.boxes.push([q.left|0,q.top|0,Math.ceil(q.width)+1,Math.ceil(q.height)+1]); }
+                    continue; } }
                 for(let i=0;i<t.length;i++){ let ch=t[i];
-                  if(/\s/.test(ch) || (!food && !/[\d.,]/.test(ch))) continue;     // outside the foods, only the numbers
+                  if(/\s/.test(ch) || (!all && !food && !/[\d.,]/.test(ch))) continue;     // outside the foods, only the numbers (unless every word moves)
                   rg.setStart(tn,i); rg.setEnd(tn,i+1); const q=rg.getClientRects()[0];
                   if(!q || q.width<.5 || q.bottom<0 || q.top>H) continue;
                   if(up) ch=ch.toUpperCase();
@@ -5620,13 +5648,74 @@ const OIL=window.OIL=(()=>{
     if(!braf){ blt=performance.now(); braf=requestAnimationFrame(bframe); }
     boost=Math.max(boost,4);
   }
+  /* Moving between screens: nothing fades or slides. Just before the change, every word on screen is
+     traced into specks; once the new screen is laid out (the next frame, before it is ever painted), its
+     words are traced too and hidden. Words that are the same in the same place are left alone. Every
+     other speck flies from an old letter to a new one and settles into it, and at that moment the real
+     words are shown under them. Specks with nowhere to go crumble away; a new word with nothing to come
+     from gathers out of a little haze beside it. dir: -1 going forward (flows left), +1 coming back. */
+  const M={on:false,pending:false,ps:[],hid:[],end:0};
+  function scene(){
+    const top=[...document.querySelectorAll('#sheetWrap .sheet:not(.out)')].pop();
+    const r=[document.getElementById('pbar')];
+    if(!top || !top.classList.contains('full')) r.push(document.querySelector('header.hx'),document.getElementById('main'),document.getElementById('bnav'));
+    if(top) r.push(top);
+    const out=[]; r.filter(Boolean).forEach(x=>out.push(...leaves(x,true,true))); return out;
+  }
+  function reveal(){
+    M.hid.forEach(el=>{ el.style.removeProperty('color'); el.style.removeProperty('-webkit-text-fill-color'); el.style.removeProperty('text-shadow'); });
+    M.hid=[]; M.ps=[]; M.on=false;
+  }
+  const rowSort=(a,b)=>((a[1]/6|0)-(b[1]/6|0))||(a[0]-b[0]);
+  function sample(Ls,cap){
+    let n=0; Ls.forEach(l=>n+=l.pts.length/2);
+    const keep=Math.min(1,cap/(n||1)), out=[];
+    for(const l of Ls){ const c=/rgba?\(([^)]+)\)/.exec(l.col), col=c?'rgb('+c[1].split(',').slice(0,3).join(',')+')':'rgb(240,240,246)';
+      for(let i=0;i<l.pts.length;i+=2) if(Math.random()<keep) out.push([l.pts[i]+.5,l.pts[i+1]+.5,col]); }
+    return out.sort(rowSort);
+  }
+  function begin(dir){
+    if(!on() || still() || document.hidden) return false;
+    if(M.pending) return true;                                     // one change can set off several of these (a day change also closes sheets)
+    if(M.on) reveal();
+    W=innerWidth; H=innerHeight; DPR=Math.min(2,window.devicePixelRatio||1);
+    M.pending=true; boost=Math.max(boost,7);                       // the background surges as the screen changes
+    const old=scene();
+    requestAnimationFrame(()=>{ M.pending=false; if(!on()) return;
+      const now=scene();
+      const same=(a,b)=>a.txt===b.txt && Math.abs(a.r.left-b.r.left)<2 && Math.abs(a.r.top-b.r.top)<2;
+      const was=old.filter(a=>!now.some(b=>same(a,b))), is=now.filter(b=>!old.some(a=>same(a,b)));
+      if(!was.length && !is.length) return;
+      is.forEach(l=>{ const st=l.el.style; st.setProperty('color','transparent','important'); st.setProperty('-webkit-text-fill-color','transparent','important'); st.setProperty('text-shadow','none','important'); M.hid.push(l.el); });
+      const S=sample(was,4200), T=sample(is,4200);
+      let end=0; M.ps=[];
+      const used=new Uint8Array(S.length);
+      T.forEach((t,i)=>{
+        let x0,y0;
+        if(S.length){ const j=Math.floor(i*S.length/T.length); used[j]=1; x0=S[j][0]; y0=S[j][1]; }
+        else { const a=rnd(0,6.3), d=rnd(18,46); x0=t[0]-dir*rnd(10,40)+Math.cos(a)*d; y0=t[1]+Math.sin(a)*d*.6; }
+        const dx=t[0]-x0, dy=t[1]-y0, L=Math.hypot(dx,dy)||1;
+        const lead=dir<0?x0/W:1-x0/W, delay=lead*110+rnd(0,40), dur=rnd(270,350);
+        end=Math.max(end,delay+dur);
+        M.ps.push({x0,y0,x1:t[0],y1:t[1],t:-delay,dur,nx:-dy/L,ny:dx/L,cu:rnd(-1,1)*Math.min(70,L*.28),a:rnd(.75,1),r:rnd(1,1.35),c:t[2]});
+      });
+      if(!T.length) S.forEach((_,j)=>used[j]=0);
+      const left=[]; S.forEach((p,j)=>{ if(!used[j]) left.push(p); });
+      if(left.length){ const k=Math.min(1,1600/left.length);
+        left.forEach(([x,y,c])=>{ if(Math.random()>k) return; const lead=dir<0?x/W:1-x/W;
+          bs.push({x,y,t:-(lead*110+Math.random()*40),life:rnd(380,640),ph:rnd(0,6.3),vx:dir*rnd(6,30),vy:rnd(-24,8),ax:dir*rnd(10,50),ay:rnd(-40,-6),r:rnd(.7,1.3),a:rnd(.6,1),c}); }); }
+      M.on=T.length>0; M.end=performance.now()+end+16;
+      burstCanvas();
+    });
+    return true;
+  }
   /* the leaving element itself erodes in the same direction, then is put back as it was */
   function erode(els,dir){
     if(!on() || still()) return;
     els.filter(Boolean).forEach(el=>{ el.classList.toggle('back',dir>0); el.classList.remove('oildis'); void el.offsetWidth; el.classList.add('oildis');
       clearTimeout(el._oilT); el._oilT=setTimeout(()=>el.classList.remove('oildis','back'),320); });
   }
-  return {sync, stir(){ if(raf) boost=7; }, blow, erode, on};
+  return {sync, stir(){ if(raf) boost=7; }, blow, erode, on, begin};
 })();
 const THEMES={crt:'Terminal',light:'Light',dark:'Dark',auto:'Auto',oil:'Oil slick (beta)'};
 function openDisplay(){
@@ -5831,12 +5920,13 @@ function openProfiles(back,ed){
 function switchProfile(n,quick){
   ghFlush();
   const changed=n!==DB.cur, smooth=changed && !PLAN && !calm() && $('main') && $('main').animate;
-  const snap=smooth?daySnap(true):null;               // 168: switching profile changes what differs in place, as changing day does
+  const om=changed && window.OIL && OIL.begin(-1);
+  const snap=smooth && !om?daySnap(true):null;               // 168: switching profile changes what differs in place, as changing day does
   DB.cur=n; save();
   ADD.q=''; ADD.results=[]; FILLROW.was=null;       // same day as before: switching compares like with like
   dropSelect(); closeSheet(); render(); document.body.scrollTop=0;
   if(snap) dayAnim(snap);
-  if(changed){ sfx('start'); if(!snap) (quick?warp:panelHit)($('main'),$('hdrK'),$('bolt'),$('dCal')); }
+  if(changed){ sfx('start'); if(!snap && !om) (quick?warp:panelHit)($('main'),$('hdrK'),$('bolt'),$('dCal')); }
   if(ghOn()) ghSync(n);
 }
 function openFoods(){
