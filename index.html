@@ -9,7 +9,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
-<meta name="app-version" content="2026.12.22.194">
+<meta name="app-version" content="2026.12.22.195">
 <meta name="apple-mobile-web-app-title" content="Food Diary">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <style>
@@ -989,16 +989,18 @@ html.ios .sheet.drop.secpick{border-radius:14px 14px 0 0}
 @keyframes dropin{from{opacity:0;transform:translateY(14px)}}
 @keyframes dropout{to{opacity:0;transform:translateY(10px)}}
 /* the profile and streak line: fixed at the top of every screen */
-/* 194: where the app draws under the status bar, iOS blurs to about 18px below it: the name sits clear of that. With an opaque bar the inset is 0 and nothing moves. */
-:root{--pbt:calc(env(safe-area-inset-top) + min(env(safe-area-inset-top),14px));--pbh:max(30px,calc(env(safe-area-inset-top) + min(env(safe-area-inset-top),38px)));--sab:max(6px,calc(env(safe-area-inset-bottom) - 16px))}
+/* 195: where the app draws under the status bar, iOS blurs it and tapers off to about 45px below it. The name is drawn
+   just past that, in the space above the calories (--pbs), and page titles start under it. With an opaque bar the
+   inset is 0 and nothing moves. */
+:root{--pbs:min(env(safe-area-inset-top),20px);--pbt:calc(env(safe-area-inset-top) + var(--pbs));--pbh:max(30px,calc(env(safe-area-inset-top) + min(env(safe-area-inset-top),48px)));--sab:max(6px,calc(env(safe-area-inset-bottom) - 16px))}
 .pbar{position:fixed;left:0;right:0;top:0;z-index:400;height:var(--pbh);box-sizing:border-box;padding:var(--pbt) var(--gut) 0;display:flex;align-items:center;gap:10px;background:var(--bg)}
-.pbar .eyebrow{margin:0}
+.pbar .eyebrow{margin:0;transform:translateY(var(--pbs))}
 .pbar .bolt{position:static;transform:none;height:auto;margin-left:auto}
 html .pbar .rtt{position:absolute;left:0;right:0;margin:0 auto;width:max-content;top:calc(var(--pbt) + 3px);transform:none;padding:4px 10px}
 html header.hx{top:0;padding:0}
 html body{padding-top:var(--pbh)}
 /* every heading the same size and place as the day row */
-html .sheet.fit.full{padding-top:var(--pbh)}
+html .sheet.fit.full{padding-top:calc(var(--pbh) + min(env(safe-area-inset-top),14px))}
 html .sheet.fit.full>h3,html .qty>h3.qt{box-sizing:border-box;height:44px;line-height:43px;padding-top:0;padding-bottom:0}
 /* screens appear as they always have; only the buttons of their bottom bar rise into place over
    the dashboard's bar, and sink away again when the screen closes. The dashboard's bar is never dimmed. */
@@ -1613,7 +1615,7 @@ try{ (()=>{ const s=JSON.parse(localStorage.getItem('food_log_snap')||'null'), d
    and food/_access.json (who owns each profile and who it's shared with).
    ===================================================================== */
 /* ---------- storage ---------- */
-const KEY='food_log_v1', APP_VERSION='2026.12.22.194';     // stamped by the build: date.build
+const KEY='food_log_v1', APP_VERSION='2026.12.22.195';     // stamped by the build: date.build
 let DB=null, STORE='local';
 /* Debugging: run localStorage.setItem('food_log_debug','1') and reload. Failures that are
    otherwise handled quietly are then logged with their area: [STORE] [SYNC] [LIST] [SCAN] [OFFLINE]. */
