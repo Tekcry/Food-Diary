@@ -9,7 +9,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
-<meta name="app-version" content="2026.12.22.188">
+<meta name="app-version" content="2026.12.22.189">
 <meta name="apple-mobile-web-app-title" content="Food Diary">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <style>
@@ -1487,6 +1487,8 @@ html.oil.lg[data-theme] body.ibfly #intake{visibility:visible}   /* no banner to
 html.oil.lg[data-theme] body.ibon .sheet.full>h3{margin-bottom:0}
 /* the dust stays behind every page: sheets go clear and the dashboard steps aside under a full one */
 html.oil.lg[data-theme] .sheet{background:rgba(8,8,12,.38) !important;-webkit-backdrop-filter:none !important;backdrop-filter:none !important}
+html.oil.lg[data-theme] .sheet:not(.full){background:rgba(14,14,20,.97) !important}          /* a small sheet sits over something, so it is close to solid */
+html.oil.lg[data-theme] .sheet.under{opacity:0 !important;pointer-events:none}   /* full pages are clear: one covered by another must not show through */
 html.oil.lg[data-theme] body:has(.veil) #oilDust{z-index:69}   /* above the page cover, under the sheet */
 html.oil.lg[data-theme] #pbar{padding-left:31px;padding-right:31px}
 html.oil.lg[data-theme] .logrow span{color:var(--dimmer)}
@@ -1603,7 +1605,7 @@ try{ (()=>{ const s=JSON.parse(localStorage.getItem('food_log_snap')||'null'), d
    and food/_access.json (who owns each profile and who it's shared with).
    ===================================================================== */
 /* ---------- storage ---------- */
-const KEY='food_log_v1', APP_VERSION='2026.12.22.188';     // stamped by the build: date.build
+const KEY='food_log_v1', APP_VERSION='2026.12.22.189';     // stamped by the build: date.build
 let DB=null, STORE='local';
 /* Debugging: run localStorage.setItem('food_log_debug','1') and reload. Failures that are
    otherwise handled quietly are then logged with their area: [STORE] [SYNC] [LIST] [SCAN] [OFFLINE]. */
@@ -2574,10 +2576,15 @@ function pullToClose(wrap){
     else { s.sh.style.transition='transform .25s cubic-bezier(.2,.9,.3,1)'; s.sh.style.transform=''; setTimeout(()=>{ s.sh.style.transition=''; },270); } };
   wrap.addEventListener('touchend',end); wrap.addEventListener('touchcancel',end);
 }
+/* Marks every sheet that has an open full page above it (Oil slick's pages are see-through). */
+function markUnder(){
+  const all=[...document.querySelectorAll('#sheetWrap .sheet')], top=all.map(x=>x.matches('.full:not(.out)')).lastIndexOf(true);
+  all.forEach((x,i)=>x.classList.toggle('under',i<top));
+}
 function watchSheets(){
   const wrap=document.getElementById('sheetWrap');
   pullToClose(wrap);
-  new MutationObserver(()=>lock(!!wrap.querySelector('.sheet:not(.out)'))).observe(wrap,{childList:true});
+  new MutationObserver(()=>{ lock(!!wrap.querySelector('.sheet:not(.out)')); markUnder(); }).observe(wrap,{childList:true});
   new MutationObserver(ibSync).observe(wrap,{childList:true,subtree:true,attributes:true,attributeFilter:['class']});
 }
 let HITIV=0, HITEND=0;
@@ -2674,7 +2681,7 @@ function popSheet(){
   const under=[...wrap.querySelectorAll('.sheet')].filter(x=>x!==sh).pop();
   sfx('close');
   if(sh.classList.contains('full') && under && under.classList.contains('full')){ const was=barSnap(sh); box.remove(); panelHit(under); barMorph(was,under); BARPREV=was; return; }
-  sh.classList.remove('cut'); sh.classList.add('out');
+  sh.classList.remove('cut'); sh.classList.add('out'); markUnder();
   box.querySelector('.veil').classList.add('out');
   setTimeout(()=>box.remove(),380);
 }
