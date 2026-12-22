@@ -3,15 +3,15 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, minimum-scale=1, user-scalable=no, viewport-fit=cover">
-<meta name="theme-color" content="#07080b">
+<meta name="theme-color" content="#08080c">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>Food Diary</title>
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
-<meta name="app-version" content="2026.12.22.190">
+<meta name="app-version" content="2026.12.22.191">
 <meta name="apple-mobile-web-app-title" content="Food Diary">
-<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;padding:0}
@@ -1344,8 +1344,6 @@ html.ios .scanfs .scanbox{background:#000;border-radius:0}
 .scanfs .sidle{color:rgba(255,255,255,.75)}
 .scanfs .scres{bottom:calc(var(--bnh) + 62px);display:flex;gap:10px}
 .scanfs .scres .btn{flex:1;margin:0;min-height:48px;white-space:nowrap}
-.lmore{display:none !important}
-.lmbtn{display:block;width:100%;min-height:44px;background:none;border:0;color:var(--dim);font:inherit;font-size:11px;letter-spacing:.12em;text-align:center}
 #undo{pointer-events:auto;display:flex;align-items:center;gap:14px;max-width:calc(100vw - 32px);min-height:44px;padding:0 18px;font-family:inherit;z-index:98}
 #undo span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-transform:none;letter-spacing:.02em;font-size:13px}
 #undo b{flex:none;font-weight:700}
@@ -1410,9 +1408,8 @@ html.oil.lg[data-theme] .bnav :is(.bnb,.planbtn)::before{content:'';position:abs
   background:radial-gradient(closest-side,rgba(255,255,255,.22),rgba(255,255,255,.06) 55%,transparent);opacity:0;transform:scale(.8);animation:none !important;
   transition:opacity .8s ease,transform .9s var(--ease)}
 html.oil.lg[data-theme] .bnav :is(.bnb,.planbtn).on::before{opacity:1;transform:none}
-html.oil.lg[data-theme] .bnav i{display:inline-block;white-space:nowrap;transition:transform .9s var(--ease),font-weight .9s var(--ease),color .6s ease}
+html.oil.lg[data-theme] .bnav i{display:inline-block;white-space:nowrap;transition:color .6s ease}
 html.oil.lg[data-theme] .bnav :is(.bnb,.planbtn).on{color:#fff}
-html.oil.lg[data-theme] .bnav :is(.bnb,.planbtn).on i{transform:scale(1.15);font-weight:700}
 html.oil.lg[data-theme] .bnlog,html.oil.lg[data-theme] .sheet>.sbar>.sbr .btn:not(.ghost):not(.armed){color:#fff;border:1px solid transparent;
   background:linear-gradient(#0e0d14,#0e0d14) padding-box,var(--holo) border-box;box-shadow:none !important}
 html.oil.lg[data-theme] .seccar::before{border:1px solid transparent;background:linear-gradient(#0e0d14,#0e0d14) padding-box,var(--holo) border-box;box-shadow:none}
@@ -1467,7 +1464,6 @@ html.oil.lg[data-theme] header.hx .sub{font-size:11px;letter-spacing:.06em;text-
 html.oil.lg[data-theme] .harr{color:#fff}
 /* the bar: words only, LOG a capsule ring */
 html.oil.lg[data-theme] .bnav svg{display:none}
-html.oil.lg[data-theme] .bnav i{font-size:9px;letter-spacing:.08em;font-style:normal}
 html.oil.lg[data-theme] .bnlog{border-radius:25px}
 html.oil.lg[data-theme] .bnlog{flex-direction:row;gap:5px}
 html.oil.lg[data-theme] .bnlog b{font-size:13px;font-weight:400;line-height:1}
@@ -1506,11 +1502,27 @@ html.oil.lg[data-theme] .card.intake{padding:12px 15px 4px !important;margin:0}
 html.oil.lg[data-theme] .card.meal{padding:2px 14px 4px !important;margin:10px 0 0 !important}
 html.oil.lg[data-theme] .card.meal .logrow{border-bottom:0}
 /* bottom bars: no frames, just the labels over a soft fade; LOG is the big one */
-html.oil.lg[data-theme] .bnav::before{background:linear-gradient(180deg,rgba(8,8,12,0),rgba(8,8,12,.88) 55%) !important;border-radius:0 !important;inset:-26px -30px -40px !important;box-shadow:none !important;border:0 !important}
-html.oil.lg[data-theme] .sheet>.sbar>.sbr::before{background:linear-gradient(180deg,rgba(8,8,12,0),rgba(8,8,12,.88) 55%) !important;border-radius:0 !important;inset:-26px -30px -40px !important;box-shadow:none !important}
+html.oil.lg[data-theme] :is(.bnav,.sheet>.sbar>.sbr)::before{display:none}
+/* every label in a bottom bar is the same; only LOG is bigger. The tab in use is white, with its glow */
+html.oil.lg[data-theme] :is(.bnav i,.sbar .sbr .btn i,.sbar .sbr .btn:not(.sbx),.seccar .sci,.selbar .btn:not(.sbx),.selbar .sellink,.selbar #selN){font-family:var(--serif) !important;font-size:10px !important;
+  font-weight:500 !important;font-style:normal;line-height:1.3;letter-spacing:.1em !important;text-transform:uppercase}
+/* one wall for the whole screen, fixed, so the strips below match it exactly */
+html.oil::before{content:'';position:fixed;left:0;top:0;width:100vw;height:100vh;z-index:-2;pointer-events:none;background:var(--wall) var(--bg)}
+html.oil.lg[data-theme] body{background:var(--bg)}
+/* the background runs behind the banners: OIL paints it, dust and all, on two strips (#oilTop, #oilBot) that hide
+   the meals scrolling beneath. Until they are up (or if they can't be) the banners keep their own backing. */
+#oilTop,#oilBot{position:fixed;left:0;width:100vw;z-index:24;pointer-events:none;background:var(--wall) var(--bg);background-repeat:no-repeat}
+#oilTop{top:0;-webkit-mask-image:linear-gradient(to top,transparent,#000 12px);mask-image:linear-gradient(to top,transparent,#000 12px)}
+#oilBot{-webkit-mask-image:linear-gradient(transparent,#000 16px);mask-image:linear-gradient(transparent,#000 16px)}
+html.oil.oilcov.lg[data-theme] :is(#main>.dfix,header.hx)::before{display:none}
+html.oil.oilcov.lg[data-theme] .selbar{background:none !important;border:0;box-shadow:none !important;-webkit-backdrop-filter:none !important;backdrop-filter:none !important}
+html.oil.lg[data-theme] .selbar :is(.btn,.sellink){background:none !important;border:0 !important;box-shadow:none !important}
+/* pages: the list fades out by itself above the bar, so nothing dark is laid over the background */
+html.oil.lg[data-theme] .sheet.full>.sbar::before{display:none}
+html.oil.lg[data-theme] .sheet.full:not(:has(.scanfs))>:is(.pgbody,.qlab){-webkit-mask-image:linear-gradient(to top,transparent,#000 18px);mask-image:linear-gradient(to top,transparent,#000 18px)}
 html.oil.lg[data-theme] .bnlog,html.oil.lg[data-theme] .sheet>.sbar>.sbr .btn:not(.ghost):not(.armed),html.oil.lg[data-theme] .seccar::before{background:none !important;border-color:transparent !important;box-shadow:none !important}
 html.oil.lg[data-theme] .bnlog b{font-size:20px !important;font-weight:300 !important}
-html.oil.lg[data-theme] .bnlog i{font-size:15px !important;font-weight:600;letter-spacing:.14em}
+html.oil.lg[data-theme] #bnav .bnlog.bnlog i{font-size:15px !important;font-weight:600 !important;letter-spacing:.14em !important}
 /* the date and tab bar come back the moment a page closes: iOS can be late re-checking :has(), so the lock class decides */
 html.oil.lg[data-theme] body:not(.locked):not(.selecting):not(#_):not(#__) :is(.bnav,header.hx){visibility:visible;transition:visibility 0s}
 html.oil.lg[data-theme] body:not(.locked):not(.selecting):not(#_):not(#__) :is(.bnav>button,header.hx>.hnav){opacity:1}
@@ -1528,23 +1540,11 @@ html.oil.lg[data-theme] body:not(.locked):not(.selecting):not(#_):not(#__) :is(.
 </head>
 <body>
 <script>
-/* Theme before first paint: crt (Terminal), light (iOS 27 Liquid Glass light), dark (iOS 27 Liquid
-   Glass dark) or auto (follows the phone between Light and Dark). The old Liquid Glass (glass) is Dark now. */
-function applyTheme(t){
-  if(t==='glass') t='dark';
-  if(t==='holo') t='oil';                                       // Holo (beta) was replaced by Oil slick (beta)
-  if(!['crt','light','dark','auto','oil'].includes(t)) t='auto';   // nothing chosen, or not a theme: Auto
-  const r=document.documentElement, h=t==='oil', v=h?'dark':t==='auto'?(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'):t;
-  r.dataset.theme=v; r.classList.toggle('ios',v!=='crt'); r.classList.toggle('lg',v==='light'||v==='dark');   // lg: the Liquid Glass material, Light or Dark
-  r.classList.toggle('oil',h);
-  if(h && !document.getElementById('oilFont')){ const l=document.createElement('link'); l.id='oilFont'; l.rel='stylesheet'; l.href='https://fonts.googleapis.com/css2?family=Saira+Semi+Condensed:wght@300;400;500;600;700&display=swap'; document.head.appendChild(l); }                                       // Oil slick (beta): Dark underneath, its own look on top
-  if(window.OIL) OIL.sync();
-  document.querySelector('meta[name=theme-color]').content=h?'#08080c':{crt:'#020a05',light:'#f1f3f9',dark:'#07080b'}[v]||'#07080b';
-  /* An opaque status bar: the app starts below it, out of iOS 27's blur. iOS reads this once, when the
-     app is added to the Home Screen, so it takes the theme in use then: light on Light, black otherwise. */
-  document.querySelector('meta[name=apple-mobile-web-app-status-bar-style]').content=v==='light'?'default':'black';
-}
-try{ applyTheme(JSON.parse(localStorage.getItem('food_log_v1')).theme||'auto'); }catch(e){ applyTheme('auto'); }   // Auto unless one was chosen
+/* 191: Oil slick is the only theme (Dark underneath, its own look on top), set before first paint. The
+   status bar is see-through so the background runs up behind it; iOS reads that once, when the app is
+   added to the Home Screen. */
+{ const r=document.documentElement; r.dataset.theme='dark'; r.classList.add('ios','lg','oil');
+  const l=document.createElement('link'); l.id='oilFont'; l.rel='stylesheet'; l.href='https://fonts.googleapis.com/css2?family=Saira+Semi+Condensed:wght@300;400;500;600;700&display=swap'; document.head.appendChild(l); }
 /* iOS shuts a background app down after a few minutes and reloads it on return. Coming back
    within the hour is a resume: straight to the dashboard, no power-on from black. */
 try{ if(Date.now()-(+localStorage.getItem('food_log_seen')||0)<36e5) document.documentElement.classList.add('resumed'); }catch(e){}
@@ -1580,7 +1580,7 @@ try{ (()=>{ const s=JSON.parse(localStorage.getItem('food_log_snap')||'null'), d
 <nav class="bnav" id="bnav"><button class="bnb on" id="bnDiary" aria-label="Diary"><svg viewBox="0 0 24 24"><path d="M6 3.5h10.5a1.5 1.5 0 0 1 1.5 1.5v15H7.5A1.5 1.5 0 0 1 6 18.5z"/><path d="M6 18.5A1.5 1.5 0 0 1 7.5 17H18M9.5 8h5M9.5 11h5"/></svg><i>DIARY</i></button><button class="planbtn" id="plan" aria-label="Meal planner and groceries"><svg viewBox="0 0 24 24"><rect x="5" y="4.5" width="14" height="16.5" rx="2"/><path d="M9 4.5V3h6v1.5"/><path d="M8.5 10h7M8.5 13.5h7M8.5 17h4.5"/></svg><i>PLANNER</i></button><button class="bnlog" id="bnLog" aria-label="Log food now"><b>+</b><i>LOG</i></button><button class="whobtn" id="who" aria-label="Switch profile (hold for profiles)"><svg viewBox="0 0 24 24"><circle cx="12" cy="9.75" r="2.92"/><path d="M7.51 16.94c0.67 -2.13 2.36 -3.37 4.49 -3.37s3.82 1.24 4.49 3.37"/>
     <path d="M2.56 12a9.44 9.44 0 0 1 16.52 -6.29"/><path d="M19.64 2v4.04h-4.04"/><path d="M21.44 12a9.44 9.44 0 0 1 -16.52 6.29"/><path d="M4.36 22v-4.04h4.04"/></svg><i>PROFILE</i></button><button class="cog" id="cog" aria-label="Settings"><svg viewBox="0 0 24 24"><path d="M21.98 9.88 L21.98 14.12 L18.95 14.53 L18.71 15.13 L20.55 17.56 L17.56 20.55 L15.13 18.71 L14.53 18.95 L14.12 21.98 L9.88 21.98 L9.47 18.95 L8.87 18.71 L6.44 20.55 L3.45 17.56 L5.29 15.13 L5.05 14.53 L2.02 14.12 L2.02 9.88 L5.05 9.47 L5.29 8.87 L3.45 6.44 L6.44 3.45 L8.87 5.29 L9.47 5.05 L9.88 2.02 L14.12 2.02 L14.53 5.05 L15.13 5.29 L17.56 3.45 L20.55 6.44 L18.71 8.87 L18.95 9.47 Z"/><circle cx="12" cy="12" r="3.4"/></svg><i>SETTINGS</i></button></nav>
 <div class="selbar tune" id="selbar" hidden><div class="selhead"><span id="selN"></span><span class="sellinks"><button class="sellink" id="selComb">COMBINE</button><button class="sellink" id="selMeal">SAVE AS MEAL ›</button></span></div>
-  <button class="btn ghost" id="selDel">[ DELETE ]</button><button class="btn" id="selGo">[ COPY TO… ]</button><button class="btn ghost sbx" id="selX" aria-label="Cancel"><svg class="xi" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+  <button class="btn ghost" id="selDel">DELETE</button><button class="btn" id="selGo">COPY TO…</button><button class="btn ghost sbx" id="selX" aria-label="Cancel"><svg class="xi" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
 <div id="sheetWrap"></div>
 <svg width="0" height="0" aria-hidden="true" focusable="false" style="position:absolute">
   <linearGradient id="oilg" x1="0" x2="1" y1="0" y2="0"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#fff"/></linearGradient>
@@ -1612,7 +1612,7 @@ try{ (()=>{ const s=JSON.parse(localStorage.getItem('food_log_snap')||'null'), d
    and food/_access.json (who owns each profile and who it's shared with).
    ===================================================================== */
 /* ---------- storage ---------- */
-const KEY='food_log_v1', APP_VERSION='2026.12.22.190';     // stamped by the build: date.build
+const KEY='food_log_v1', APP_VERSION='2026.12.22.191';     // stamped by the build: date.build
 let DB=null, STORE='local';
 /* Debugging: run localStorage.setItem('food_log_debug','1') and reload. Failures that are
    otherwise handled quietly are then logged with their area: [STORE] [SYNC] [LIST] [SCAN] [OFFLINE]. */
@@ -1794,7 +1794,7 @@ function cleanDB(d){
   d=d&&typeof d==='object'?d:{};
   const obj=v=>v&&typeof v==='object'?v:{};
   const out={profiles:{}, cur:String(d.cur||''), gh:obj(d.gh), fold:obj(d.fold), sfx:d.sfx!==false, idx:cleanIdx(d.idx),
-    theme:d.theme==='glass'?'dark':d.theme==='holo'?'oil':['crt','light','dark','auto','oil'].includes(d.theme)?d.theme:'auto', fill:cleanFill(d.fill),   // the old Liquid Glass is Dark
+    theme:'oil', fill:cleanFill(d.fill),
     fb:cleanFb(d.fb),                                                    // feedback notes, any length
     dev:String(d.dev||'').replace(/[^\w]/g,'').slice(0,24)||uid(),      // this phone, made once: what owning a profile means
     acc:cleanAcc(d.acc), lib:cleanLib(d.lib)};                           // who owns and sees each profile; the shared library
@@ -4341,7 +4341,7 @@ function secCarousel(box,onPick){
     T.style.transition=e?'transform '+e:'none'; T.style.transform='translateX('+pos+'px)';
     const c=((W()-IW())/2-pos)/IW();                                // which item is in the middle, fractionally
     items.forEach((el,k)=>{ const d=Math.min(1,Math.abs(k-c));
-      el.style.transition=e?'transform '+e:'none'; el.style.transform='scale('+(1-.1*d).toFixed(3)+')';
+      el.style.transition=e?'transform '+e:'none'; 
       el.classList.toggle('on',k===Math.round(c)); el.setAttribute('aria-pressed',k===Math.round(c)?'true':'false'); });
     const m=Math.round(c); box.querySelector('.scar.l').classList.toggle('end',m<=0); box.querySelector('.scar.r').classList.toggle('end',m>=items.length-1);
   };
@@ -4758,7 +4758,7 @@ function openQty(food,o){
   const box=topSheet(), back=stack?()=>{ popSheet(); const u=topSheet(); if(u && u.refresh) u.refresh(); }:closeSheet;   // back to the list: it shows any change just saved
   const copy=f=>Object.assign({},f,{x:Object.assign({},f.x||{})});
   let first=copy(food);                                          // the food as opened, before anything is typed over it
-  let saved=P().foods.find(x=>x.id===(e?e.fid:food.id)), g=gramsOf(food.sv), edit=!!o.create, h={}, hs={}, bc=null, scanning=false, more=!o.create;   // h: per 100 g; hs: per serving, for a serving with no weight
+  let saved=P().foods.find(x=>x.id===(e?e.fid:food.id)), g=gramsOf(food.sv), edit=!!o.create, h={}, hs={}, bc=null, scanning=false;   // h: per 100 g; hs: per serving, for a serving with no weight
   const origin=sameFood(food);                                 // the list food this is, if it's edited into one of yours
   lastVeil().onclick=()=>{ if(!edit) back(); };                 // while editing only CANCEL leaves
   /* A new food shows a worked example in every box, greyed, until it's typed over. */
@@ -4827,20 +4827,18 @@ function openQty(food,o){
       $('qAh').textContent=c.amt.toUpperCase(); $('qBh').textContent=c.w?'PER 100 '+c.w.u.toUpperCase():'PER SERVING';
       rows.forEach(([k,,u])=>{ $('qX').querySelector('[data-a="'+k+'"]').textContent=cell(val(c.src,k)*c.q,u); });
     };
-    let hints=()=>{};
     const paint=()=>{ const c=now(), ref=c.w?100/c.w.n:1;
       $('qX').innerHTML='<div class="lrow lhead"><span></span><b id="qAh"></b><b id="qBh"></b></div>'+
         rows.map(([k,l,u,sub])=>{ const inp=(cls,ph)=>'<input class="lin'+cls+'" type="number" inputmode="decimal" step="any" data-k="'+k+'" placeholder="'+ph+'">';
-          return '<div class="lrow'+(sub?' lsub':'')+(edit && !more && !['k','kj','p','f','c'].includes(k)?' lmore':'')+'"><span>'+l+'</span><b data-a="'+k+'"></b><b>'+
-            (edit?inp('',hint(k)):cell(val(c.src,k)*ref,u))+'</b></div>'; }).join('')+(edit && !more?'<button type="button" class="lmbtn" id="qMore">MORE NUTRITION \u25be</button>':'');
-      if($('qMore')) $('qMore').onclick=()=>{ more=true; $('qMore').remove(); $('qX').querySelectorAll('.lmore').forEach(r=>r.classList.remove('lmore')); hints(); sfx('tap'); };
+          return '<div class="lrow'+(sub?' lsub':'')+'"><span>'+l+'</span><b data-a="'+k+'"></b><b>'+
+            (edit?inp('',hint(k)):cell(val(c.src,k)*ref,u))+'</b></div>'; }).join('');
       update();
       if(!edit) return;
       sync(null);
       const col=[...$('qX').querySelectorAll('.lin')];
-      hints=()=>{ const v=col.filter(f=>!f.closest('.lmore')); v.forEach((f,i)=>f.enterKeyHint=i<v.length-1?'next':'done'); }; hints();
       col.forEach((f,i)=>{                                 // Return goes down the column; the last one saves
-        f.onkeydown=ev=>{ if(ev.key!=='Enter') return; ev.preventDefault(); const nx=col.slice(i+1).find(x=>!x.disabled && x.dataset.k!=='kj' && !x.closest('.lmore')); if(nx) nx.focus(); else { f.blur(); if($('qSave')) $('qSave').click(); } };
+        f.enterKeyHint=i<col.length-1?'next':'done';
+        f.onkeydown=ev=>{ if(ev.key!=='Enter') return; ev.preventDefault(); const nx=col.slice(i+1).find(x=>!x.disabled && x.dataset.k!=='kj'); if(nx) nx.focus(); else { f.blur(); if($('qSave')) $('qSave').click(); } };
         f.oninput=()=>{ setK(h,f.dataset.k,Math.max(0,+f.value||0)); sync(f); update(); };
         f.closest('.lrow').onclick=ev=>{ if(ev.target.closest('input')) return;   // the whole row is the box
           if(f.disabled){ sfx('nope'); return toast('ADD THE WEIGHT TO THE SERVING, E.G. 1 BAR (45 G)'); } f.focus(); };
@@ -5345,7 +5343,6 @@ function openSettings(){
     row('stFd','Saved foods & meals',P().foods.length+' foods \u00b7 '+P().combos.length+' meals')+
     row('stSy','Sync and backup',ghWhen())+
     row('stPv','Account',privSum())+
-    row('stDp','Display & audio',THEMES[DB.theme]+' \u00b7 sound '+(soundOn()?'on':'off'))+
     row('stFb','Feedback',fbLive().length?fbLive().length+' note'+(fbLive().length===1?'':'s'):'none yet')+
     '</div><div class="tiny">v'+APP_VERSION+'</div>'));
   bindPanel();
@@ -5354,7 +5351,6 @@ function openSettings(){
   $('stFd').onclick=openFoods;
   $('stSy').onclick=openSync;
   $('stPv').onclick=openPrivacy;
-  $('stDp').onclick=openDisplay;
   $('stFb').onclick=openFeedback;
 }
 /* Privacy. A phone claims its owner's profile; from then on only that phone decides who sees it:
@@ -5520,14 +5516,29 @@ function openFeedback(){
 /* Oil slick's background: a stream of golden dust drifting from lower left to mid right, a little
    upward, in depth (fine specks far away, soft bokeh discs up close). Each speck travels in a straight
    line and comes back only after leaving the screen. It sparkles under a finger and surges forward
-   on a day or page change. Runs only in Oil slick, stops while the app is hidden, and stays still
-   under Reduce Motion. */
+   on a day or page change. It stops while the app is hidden, and stays still under Reduce Motion.
+   191: half the dust is spread over the whole screen, and the same picture is painted on a strip behind
+   the top banner and one behind the bottom ones, so the background never stops at their edges. */
 const OIL=window.OIL=(()=>{
   const COL=[[255,206,140],[255,186,120],[255,220,170],[255,170,110],[255,240,220]];
   let cv=null,cx=null,ps=[],raf=0,boost=1,px=null,py=null,ptT=0,lt=0,W=0,H=0,DPR=1,sprites=null;
   const rnd=(a,b)=>a+Math.random()*(b-a), gauss=()=>(Math.random()+Math.random()+Math.random()-1.5)/1.5;
   const still=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const on=()=>document.documentElement.classList.contains('oil');
+  let T=null,B=null,hT=0,yB=0,n=0;                       // the two strips; the top one's height, where the bottom one starts
+  const strip=id=>{ const c=document.createElement('canvas'); c.id=id; c.setAttribute('aria-hidden','true'); cv.after(c); return c; };
+  function place(){
+    const q=i=>document.getElementById(i), d=q('dfix'), s=q('selbar'), h=document.querySelector('header.hx'); if(!d || !h) return;
+    const t=Math.max(0,Math.round(d.offsetHeight+q('pbar').offsetHeight+12)), b=Math.round((s && !s.hidden && document.body.classList.contains('selecting')?s:h).getBoundingClientRect().top-16);
+    if(t!==hT){ hT=t; T.width=W*DPR; T.height=t*DPR; T.style.height=t+'px'; T.style.backgroundSize=W+'px '+H+'px'; }
+    if(b!==yB && b<H){ yB=b; B.width=W*DPR; B.height=(H-b)*DPR; B.style.top=b+'px'; B.style.height=(H-b)+'px'; B.style.backgroundSize=W+'px '+H+'px'; B.style.backgroundPosition='0 '+(-b)+'px'; }
+    document.documentElement.classList.add('oilcov');
+  }
+  function strips(){
+    if(n++%8===0 || still()) place();
+    const hide=!!document.querySelector('#sheetWrap .veil');              // a page is open: the dust itself is above these then
+    [[T,0],[B,yB]].forEach(([c,y])=>{ if(!c.height) return; const x=c.getContext('2d'); x.clearRect(0,0,c.width,c.height);
+      if(!hide){ x.globalAlpha=.55; x.drawImage(cv,0,y*DPR,c.width,c.height,0,0,c.width,c.height); } });
+  }
   function mk(){
     sprites=COL.map(([r,g,b])=>{ const c=document.createElement('canvas'); c.width=c.height=64; const x=c.getContext('2d'), gr=x.createRadialGradient(32,32,0,32,32,32);
       gr.addColorStop(0,`rgba(${r},${g},${b},.75)`); gr.addColorStop(.72,`rgba(${r},${g},${b},.6)`); gr.addColorStop(.84,`rgba(${r},${g},${b},.7)`); gr.addColorStop(1,`rgba(${r},${g},${b},0)`);
@@ -5539,13 +5550,14 @@ const OIL=window.OIL=(()=>{
     p.s=sprites[Math.random()<.12?4:Math.random()*4|0];
     const sp=(8+p.z*26)*rnd(.8,1.2), ang=-.2+rnd(-.12,.12); p.vx=Math.cos(ang)*sp; p.vy=Math.sin(ang)*sp;
     p.x=any?rnd(-20,W+20):-p.r*2-rnd(0,60);
-    p.y=bandY(p.x)+gauss()*(60+p.z*130)+(Math.random()<.15?rnd(-260,200):0);
+    p.y=Math.random()<.5?rnd(-20,H*1.12):bandY(p.x)+gauss()*(60+p.z*130);
     p.a=p.z>.82?rnd(.12,.3):rnd(.35,.95); p.tw=rnd(.6,2.2); p.ph=rnd(0,6.3); p.glow=0;
   }
-  function size(){ DPR=Math.min(2,window.devicePixelRatio||1); W=innerWidth; H=innerHeight; cv.width=W*DPR; cv.height=H*DPR; }
+  function size(){ DPR=Math.min(2,window.devicePixelRatio||1); W=cv.clientWidth||innerWidth; H=cv.clientHeight||innerHeight; cv.width=W*DPR; cv.height=H*DPR; hT=yB=n=0; }
   function frame(t){
     raf=requestAnimationFrame(frame);
-    const dt=Math.min(.05,(t-lt)/1000||0); lt=t; boost=1+(boost-1)*Math.pow(.2,dt);
+    const calm=still(); if(calm){ if(lt && t-lt<400) return; }                  // Reduce Motion: a still picture, only kept in place
+    const dt=calm?0:Math.min(.05,(t-lt)/1000||0); lt=t; boost=1+(boost-1)*Math.pow(.2,dt);
     const live=px!==null && t-ptT<1800;
     cx.setTransform(DPR,0,0,DPR,0,0); cx.clearRect(0,0,W,H); cx.globalCompositeOperation='lighter';
     for(const p of ps){
@@ -5553,41 +5565,27 @@ const OIL=window.OIL=(()=>{
       if(p.x>W+p.r*2+10||p.y<-p.r*2-10) spawn(p,false);
       const near=live?Math.max(0,1-Math.hypot(px-p.x,py-p.y)/120):0;
       p.glow+=(near-p.glow)*Math.min(1,dt*5);
-      cx.globalAlpha=Math.min(1,p.a*(.55+.45*Math.sin(t/1000*p.tw+p.ph))*(1+1.6*p.glow));
+      cx.globalAlpha=Math.min(1,p.a*(.55+.45*Math.sin((calm?0:t/1000)*p.tw+p.ph))*(1+1.6*p.glow));
       const d=p.r*2*(1+.4*p.glow); cx.drawImage(p.s,p.x-d/2,p.y-d/2,d,d);
     }
-    if(still()) stop(true);                                        // Reduce Motion: leave one still frame
+    strips();
   }
   function start(){
     if(raf || document.hidden) return;
     if(!sprites) mk();
     if(!cv){ cv=document.createElement('canvas'); cv.id='oilDust'; cv.setAttribute('aria-hidden','true'); cx=cv.getContext('2d'); document.body.prepend(cv);
-      size(); ps=Array.from({length:Math.round(Math.min(260,W*H/1400))},()=>{ const p={}; spawn(p,true); return p; }); }
+      B=strip('oilBot'); T=strip('oilTop'); size(); ps=Array.from({length:Math.round(Math.min(320,W*H/1150))},()=>{ const p={}; spawn(p,true); return p; }); }
     lt=0; raf=requestAnimationFrame(frame);
   }
-  function stop(keep){ cancelAnimationFrame(raf); raf=0; if(!keep && cv){ cv.remove(); cv=null; ps=[]; } }
-  function sync(){ if(on()) start(); else stop(false); }
+  function stop(){ cancelAnimationFrame(raf); raf=0; }
+  const sync=start;
   const pt=(x,y)=>{ px=x; py=y; ptT=performance.now(); };
   addEventListener('pointermove',e=>pt(e.clientX,e.clientY),{passive:true});
   addEventListener('pointerdown',e=>pt(e.clientX,e.clientY),{passive:true});
   addEventListener('resize',()=>{ if(cv) size(); });
-  document.addEventListener('visibilitychange',()=>{ if(document.hidden) stop(true); else sync(); });
+  document.addEventListener('visibilitychange',()=>{ if(document.hidden) stop(); else sync(); });
   return {sync, stir(){ if(raf) boost=7; }};
 })();
-const THEMES={crt:'Terminal',light:'Light',dark:'Dark',auto:'Auto',oil:'Oil slick (beta)'};
-function openDisplay(){
-  sfx('open');
-  setSheet(panel('Display & audio','<label class="flab">Theme</label>'+picker('dpMode',Object.entries(THEMES).map(([k,l])=>[k,k==='oil'?'OIL \u03b2':l.toUpperCase()]),DB.theme)+
-    '<div class="pgnote">Auto follows the phone\u2019s light or dark setting. Oil (\u03b2) is in beta: golden dust drifting behind plain white type, still being refined. The status bar colour updates the next time the app opens.</div>'+
-    '<label class="flab">Sound</label>'+picker('dpSnd',[['1','ON'],['0','OFF']],soundOn()?'1':'0')+'<div class="pgnote" id="dpSn"></div>',true));
-  bindPanel(openSettings);
-  const snd=()=>{ const t=DB.theme==='crt';           // outside Terminal: shown off and greyed; Terminal's own setting is kept
-    $('dpSnd').querySelectorAll('button').forEach(b=>{ b.disabled=!t; b.classList.toggle('on',b.dataset.v===(soundOn()?'1':'0')); });
-    $('dpSn').textContent=t?'':'Sound plays in Terminal only.'; };
-  onPick('dpMode',v=>{ DB.theme=v; save(); applyTheme(v); snd(); panelHit(topSheet()); });
-  onPick('dpSnd',v=>{ if(DB.theme!=='crt') return; DB.sfx=v==='1'; save(); if(DB.sfx) sfx('confirm'); });
-  snd();
-}
 /* Calories are the target. Macros are set as a share of them (never over 100% in all)
    or in grams; either way the total shows red until it reaches 100%. */
 function openTargets(){
@@ -5935,7 +5933,6 @@ $('cog').onclick=openSettings;
 const toTop=()=>{ try{ document.body.scrollTo({top:0,behavior:calm()?'auto':'smooth'}); }catch(e){ document.body.scrollTop=0; } };
 $('plan').onclick=()=>{ if(PLAN) return toTop(); togglePlan(); };
 $('bnDiary').onclick=()=>{ if(!PLAN) return toTop(); togglePlan(); };
-matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{ if(DB.theme==='auto') applyTheme('auto'); });
 $('dPrev').onclick=()=>slideDay(-1);
 dayCarousel(document.querySelector('header')); swipeDays($('main'),'#dfix');   // the day row drags; the cards swipe (not the food rows: they swipe to delete)
 $('dNext').onclick=()=>slideDay(1);
