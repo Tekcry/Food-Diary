@@ -9,9 +9,9 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
-<meta name="app-version" content="2026.12.22.192">
+<meta name="app-version" content="2026.12.22.193">
 <meta name="apple-mobile-web-app-title" content="Food Diary">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;padding:0}
@@ -1541,8 +1541,8 @@ html.oil.lg[data-theme] body:not(.locked):not(.selecting):not(#_):not(#__) :is(.
 <body>
 <script>
 /* 191: Oil slick is the only theme (Dark underneath, its own look on top), set before first paint. The
-   status bar is see-through so the background runs up behind it; iOS reads that once, when the app is
-   added to the Home Screen. */
+   status bar is opaque (193): see-through, iOS cuts the app short at the bottom by the bar's height and
+   blurs its top line. iOS reads that once, when the app is added to the Home Screen. */
 { const r=document.documentElement; r.dataset.theme='dark'; r.classList.add('ios','lg','oil');
   const l=document.createElement('link'); l.id='oilFont'; l.rel='stylesheet'; l.href='https://fonts.googleapis.com/css2?family=Saira+Semi+Condensed:wght@300;400;500;600;700&display=swap'; document.head.appendChild(l); }
 /* iOS shuts a background app down after a few minutes and reloads it on return. Coming back
@@ -1612,7 +1612,7 @@ try{ (()=>{ const s=JSON.parse(localStorage.getItem('food_log_snap')||'null'), d
    and food/_access.json (who owns each profile and who it's shared with).
    ===================================================================== */
 /* ---------- storage ---------- */
-const KEY='food_log_v1', APP_VERSION='2026.12.22.192';     // stamped by the build: date.build
+const KEY='food_log_v1', APP_VERSION='2026.12.22.193';     // stamped by the build: date.build
 let DB=null, STORE='local';
 /* Debugging: run localStorage.setItem('food_log_debug','1') and reload. Failures that are
    otherwise handled quietly are then logged with their area: [STORE] [SYNC] [LIST] [SCAN] [OFFLINE]. */
