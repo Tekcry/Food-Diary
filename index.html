@@ -9,7 +9,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
-<meta name="app-version" content="2026.12.22.189">
+<meta name="app-version" content="2026.12.22.190">
 <meta name="apple-mobile-web-app-title" content="Food Diary">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <style>
@@ -1342,6 +1342,13 @@ html.ios .scanfs .scanbox{background:#000;border-radius:0}
 .scanfs .src{bottom:calc(var(--bnh) + 10px);color:rgba(255,255,255,.62)}
 .scanfs .scres:empty{display:none}
 .scanfs .sidle{color:rgba(255,255,255,.75)}
+.scanfs .scres{bottom:calc(var(--bnh) + 62px);display:flex;gap:10px}
+.scanfs .scres .btn{flex:1;margin:0;min-height:48px;white-space:nowrap}
+.lmore{display:none !important}
+.lmbtn{display:block;width:100%;min-height:44px;background:none;border:0;color:var(--dim);font:inherit;font-size:11px;letter-spacing:.12em;text-align:center}
+#undo{pointer-events:auto;display:flex;align-items:center;gap:14px;max-width:calc(100vw - 32px);min-height:44px;padding:0 18px;font-family:inherit;z-index:98}
+#undo span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-transform:none;letter-spacing:.02em;font-size:13px}
+#undo b{flex:none;font-weight:700}
 html:not(.ios) .scanfs .stat{color:var(--tx)}
 html:not(.ios) .scanfs .stat.err{color:var(--alert)}
 html:not(.ios) .scanfs .src,html:not(.ios) .scanfs .sidle{color:var(--dim)}
@@ -1605,7 +1612,7 @@ try{ (()=>{ const s=JSON.parse(localStorage.getItem('food_log_snap')||'null'), d
    and food/_access.json (who owns each profile and who it's shared with).
    ===================================================================== */
 /* ---------- storage ---------- */
-const KEY='food_log_v1', APP_VERSION='2026.12.22.189';     // stamped by the build: date.build
+const KEY='food_log_v1', APP_VERSION='2026.12.22.190';     // stamped by the build: date.build
 let DB=null, STORE='local';
 /* Debugging: run localStorage.setItem('food_log_debug','1') and reload. Failures that are
    otherwise handled quietly are then logged with their area: [STORE] [SYNC] [LIST] [SCAN] [OFFLINE]. */
@@ -2584,7 +2591,7 @@ function markUnder(){
 function watchSheets(){
   const wrap=document.getElementById('sheetWrap');
   pullToClose(wrap);
-  new MutationObserver(()=>{ lock(!!wrap.querySelector('.sheet:not(.out)')); markUnder(); }).observe(wrap,{childList:true});
+  new MutationObserver(()=>{ undoHide(); lock(!!wrap.querySelector('.sheet:not(.out)')); markUnder(); }).observe(wrap,{childList:true});
   new MutationObserver(ibSync).observe(wrap,{childList:true,subtree:true,attributes:true,attributeFilter:['class']});
 }
 let HITIV=0, HITEND=0;
@@ -2695,10 +2702,23 @@ function closeSheet(){
   if(!wrap.querySelector('.sheet')) return;
   sfx('close');
   if(FRESH.size) setTimeout(render,120);                        // foods logged while a list was open glow now
+  undoHide();
   wrap.querySelectorAll('.sheet').forEach(s=>{ s.classList.remove('cut'); s.classList.add('out'); });
   wrap.querySelectorAll('.veil').forEach(v=>v.classList.add('out'));
   const gone=[...wrap.children];
   setTimeout(()=>gone.forEach(x=>x.remove()),380);
+}
+/* 190: after + in Add food, UNDO sits above the bar for a few seconds: one tap takes back what was
+   just logged. It goes when anything opens or closes. */
+function undoHide(){ clearTimeout(undoHide.t); const b=document.getElementById('undo'); if(b) b.remove(); }
+function undoOffer(es,name,also){
+  undoHide();
+  const b=document.createElement('button'), ids=es.map(e=>e.id); b.id='undo'; b.type='button'; b.className='toast on';
+  b.innerHTML='<span>'+esc(name)+'</span><b>UNDO</b>'; b.setAttribute('aria-label','Undo '+name);
+  b.onclick=()=>{ undoHide(); dropEntries(ids); if(also) also();
+    const t=TICK[name]; if(t && --t.n<1) delete TICK[name]; else if(t) t.at=0;
+    sfx('close'); render(); if($('adBody')) paintTab(); };
+  document.body.appendChild(b); undoHide.t=setTimeout(undoHide,5000);
 }
 /* The little banner is for problems and hints only: what went wrong, what's missing, or how to
    do it. Confirmations (MOVED, LOGGED, SAVED, DELETED, SYNCED\u2026) show nothing; the screen
@@ -4446,7 +4466,7 @@ function bindRows(L,open,add,del){
   L.querySelectorAll('.lw').forEach(w=>{
     const i=+w.dataset.i, row=w.querySelector('.ri'), plus=w.querySelector('.qadd');
     row.onclick=ev=>{ if(!ev.target.closest('.qadd')) open(i,w); };
-    if(plus){ plus.onclick=ev=>{ ev.stopPropagation(); add(i); warp(row); tickPlus(plus); }; paintTick(plus); }
+    if(plus){ plus.onclick=ev=>{ ev.stopPropagation(); if(add(i)===false) return; warp(row); tickPlus(plus); }; paintTick(plus); }
     if(del) bindSwipe(w,-1,0.5,()=>{
       w.style.setProperty('--dx',w.offsetWidth+'px'); w.style.height=w.offsetHeight+'px'; void w.offsetHeight;
       w.classList.add('gone'); sfx('close'); setTimeout(()=>del(i),300);
@@ -4530,6 +4550,24 @@ function intoMeal(es){
   sfx('confirm'); toast('ADDED TO '+(ADD.into.n||'THE MEAL').toUpperCase());
   nextFood();
 }
+/* 190: the amount a food was last logged at, on any day, as servings of the food as it is now; null if never. */
+function lastAmt(f){
+  const nm=normS(f.n); let l=null;
+  Object.keys(P().days).filter(d=>d<=today()).forEach(d=>P().days[d].forEach(e=>{
+    if(!(e.q>0) || l && e.t<=l.t) return;
+    if(f.id && e.fid===f.id || normS(e.n)===nm && logKey(e)===logKey(Object.assign({},f,{fid:f.id}))) l=e; }));
+  if(!l) return null;
+  const a=gramsOf(l.sv), b=gramsOf(f.sv);
+  if(a && b && a.u===b.u) return {q:l.q*a.n/b.n, w:l.w};
+  return normS(l.sv)===normS(f.sv)?{q:l.q, w:l.w}:null;
+}
+/* 190: + on a food with no amount of yours on its row. A bare 100 g (or ml) isn't a portion, so it opens
+   with the amount ready to type; a real serving is logged as it stands. Answers false when it only opened. */
+function plusFood(f,fid){
+  const g=gramsOf(f.sv);
+  if(g && g.n===100){ openQty(f,{amt:true}); return false; }
+  quickAdd(f,1,'',fid);
+}
 /* Log a food straight from a list: the amount given, into the section chosen at the top. */
 function quickAdd(f,q,w,fid){
   const now=Date.now(), g=gramsOf(f.sv), en={id:uid(), fid:fid||'', n:f.n, ...(f.b?{b:f.b}:{}), sv:f.sv, k:f.k, p:f.p, c:f.c, f:f.f, x:Object.assign({},f.x),
@@ -4539,7 +4577,7 @@ function quickAdd(f,q,w,fid){
   FRESH=new Set([en.id]);
   const hit=checkHits(); touch(); render();
   if(!hit){ sfx('confirm'); toast('ADDED \u00b7 '+fmt(f.k*en.q)+' KCAL'); }
-  nextFood();
+  nextFood(); undoOffer([en],f.n);
 }
 /* A saved meal's foods as new entries, q servings of it, combined as grp (a new group by default). */
 function mealEntries(c,q,m){
@@ -4548,12 +4586,12 @@ function mealEntries(c,q,m){
 }
 function quickMeal(c){
   if(ADD.into) return intoMeal(c.items);
-  const es=mealEntries(c,1,ADD.meal);
+  const es=mealEntries(c,1,ADD.meal), lu=c.u, lt=c.mt;
   dayPush(...es); usedMeal(c,ADD.meal);
   FRESH=new Set(es.map(e=>e.id));
   const hit=checkHits(); touch(); render();
   if(!hit){ sfx('confirm'); toast('ADDED '+c.n.toUpperCase()); }
-  nextFood();
+  nextFood(); undoOffer(es,c.n,()=>{ const x=P().combos.find(y=>y.id===c.id); if(x){ x.u=lu; x.mt=lt; } });
 }
 /* Foods most recently logged, newest first, drawn from the log itself: anything added and
    then removed was never really eaten, so it never appears here. */
@@ -4639,7 +4677,7 @@ function savedList(L,q,onFood,onMeal,ed,plus,byTime){
   if(byTime) foldSections(L,SVO);
   const again=id=>savedList(L,q,onFood,onMeal,id,plus,byTime);
   bindRows(L,i=>rows[i].t==='meal'?onMeal(rows[i].o):onFood(rows[i].o),
-    i=>rows[i].t==='meal'?quickMeal(rows[i].o):quickAdd(rows[i].o,1,'',rows[i].o.id),
+    i=>rows[i].t==='meal'?quickMeal(rows[i].o):plusFood(rows[i].o,rows[i].o.id),
     i=>{ dropSaved(rows[i].t,rows[i].o.id); toast(rows[i].t==='meal'?'MEAL DELETED':'FOOD DELETED'); again(); });
   L.querySelectorAll('.lw').forEach(w=>bindHold(w,()=>again(rows[w.dataset.i].o.id)));
   if(!ed) return;
@@ -4714,12 +4752,13 @@ function barcodeTaken(other,code,move){
 function openQty(food,o){
   if(!o.entry && !o.create && food && !P().foods.some(x=>x.id===food.id)){ const mine=savedFor(food); if(mine) food=mine; }   // one source: yours
   if(o.create && food && !String(food.sv||'').trim()) food=Object.assign({},food,{sv:'100 g'});     // 166: a new food starts at 100 g, so its nutrition can be typed at once (labels are per 100 g)
+  if(!o.entry && !o.create && !o.q){ const l=lastAmt(food); if(l) o=Object.assign({},o,l); }     // 190: found by a scan or a search, it opens at the amount you last had
   const e=o.entry, stack=!!topSheet();
   setSheet('<div class="veil"></div><div class="sheet fit full qty"></div>',stack);
   const box=topSheet(), back=stack?()=>{ popSheet(); const u=topSheet(); if(u && u.refresh) u.refresh(); }:closeSheet;   // back to the list: it shows any change just saved
   const copy=f=>Object.assign({},f,{x:Object.assign({},f.x||{})});
   let first=copy(food);                                          // the food as opened, before anything is typed over it
-  let saved=P().foods.find(x=>x.id===(e?e.fid:food.id)), g=gramsOf(food.sv), edit=!!o.create, h={}, hs={}, bc=null, scanning=false;   // h: per 100 g; hs: per serving, for a serving with no weight
+  let saved=P().foods.find(x=>x.id===(e?e.fid:food.id)), g=gramsOf(food.sv), edit=!!o.create, h={}, hs={}, bc=null, scanning=false, more=!o.create;   // h: per 100 g; hs: per serving, for a serving with no weight
   const origin=sameFood(food);                                 // the list food this is, if it's edited into one of yours
   lastVeil().onclick=()=>{ if(!edit) back(); };                 // while editing only CANCEL leaves
   /* A new food shows a worked example in every box, greyed, until it's typed over. */
@@ -4788,18 +4827,20 @@ function openQty(food,o){
       $('qAh').textContent=c.amt.toUpperCase(); $('qBh').textContent=c.w?'PER 100 '+c.w.u.toUpperCase():'PER SERVING';
       rows.forEach(([k,,u])=>{ $('qX').querySelector('[data-a="'+k+'"]').textContent=cell(val(c.src,k)*c.q,u); });
     };
+    let hints=()=>{};
     const paint=()=>{ const c=now(), ref=c.w?100/c.w.n:1;
       $('qX').innerHTML='<div class="lrow lhead"><span></span><b id="qAh"></b><b id="qBh"></b></div>'+
         rows.map(([k,l,u,sub])=>{ const inp=(cls,ph)=>'<input class="lin'+cls+'" type="number" inputmode="decimal" step="any" data-k="'+k+'" placeholder="'+ph+'">';
-          return '<div class="lrow'+(sub?' lsub':'')+'"><span>'+l+'</span><b data-a="'+k+'"></b><b>'+
-            (edit?inp('',hint(k)):cell(val(c.src,k)*ref,u))+'</b></div>'; }).join('');
+          return '<div class="lrow'+(sub?' lsub':'')+(edit && !more && !['k','kj','p','f','c'].includes(k)?' lmore':'')+'"><span>'+l+'</span><b data-a="'+k+'"></b><b>'+
+            (edit?inp('',hint(k)):cell(val(c.src,k)*ref,u))+'</b></div>'; }).join('')+(edit && !more?'<button type="button" class="lmbtn" id="qMore">MORE NUTRITION \u25be</button>':'');
+      if($('qMore')) $('qMore').onclick=()=>{ more=true; $('qMore').remove(); $('qX').querySelectorAll('.lmore').forEach(r=>r.classList.remove('lmore')); hints(); sfx('tap'); };
       update();
       if(!edit) return;
       sync(null);
       const col=[...$('qX').querySelectorAll('.lin')];
+      hints=()=>{ const v=col.filter(f=>!f.closest('.lmore')); v.forEach((f,i)=>f.enterKeyHint=i<v.length-1?'next':'done'); }; hints();
       col.forEach((f,i)=>{                                 // Return goes down the column; the last one saves
-        f.enterKeyHint=i<col.length-1?'next':'done';
-        f.onkeydown=ev=>{ if(ev.key!=='Enter') return; ev.preventDefault(); const nx=col.slice(i+1).find(x=>!x.disabled); if(nx) nx.focus(); else { f.blur(); if($('qSave')) $('qSave').click(); } };
+        f.onkeydown=ev=>{ if(ev.key!=='Enter') return; ev.preventDefault(); const nx=col.slice(i+1).find(x=>!x.disabled && x.dataset.k!=='kj' && !x.closest('.lmore')); if(nx) nx.focus(); else { f.blur(); if($('qSave')) $('qSave').click(); } };
         f.oninput=()=>{ setK(h,f.dataset.k,Math.max(0,+f.value||0)); sync(f); update(); };
         f.closest('.lrow').onclick=ev=>{ if(ev.target.closest('input')) return;   // the whole row is the box
           if(f.disabled){ sfx('nope'); return toast('ADD THE WEIGHT TO THE SERVING, E.G. 1 BAR (45 G)'); } f.focus(); };
@@ -4915,6 +4956,10 @@ function openQty(food,o){
     $('qEdit').onclick=()=>{ goEdit(); draw(); warp(box); };
   };
   draw();
+  /* 190: a new food opens ready to type: its name, or its energy when the name came from the search. Within
+     the tap, so the iPhone brings the keyboard up. The same for an amount that has to be typed. */
+  const at=o.amt?$('qV'):o.create?(food.n?$('qX').querySelector('.lin'):$('qN')):null;
+  if(at) at.focus({preventScroll:true});
 }
 
 /* A saved meal: pick the section and how many servings, then everything in it is logged. */
@@ -5102,13 +5147,24 @@ function localFood(r){
   if(f && isAfcd(r)) f.src='afcd';
   return f;
 }
+/* 190: words that make a food less likely to be the plain one meant. Each counts against it unless typed. */
+const ODD=new Set(('powder powdered dried dry chip chips crisps straws crumbs breadcrumbs frozen yolk albumen canned evaporated condensed sweetened human breast omega polyunsaturates '+
+  'polyunsaturate enriched oil dip beverage wrapper reformed instant icing paste puree sundried sheep goat goats sheeps soy almond coconut flavoured unfortified added mix baby alternative based '+
+  'legume gluten decaffeinated prepared whitener fried processed smoked wild naan tortilla damper pizza toasted bacon ham skim substitute imitation organic brioche juice sauce liver skin heart kidney giblets').split(' '));
+const PLAIN=[['regular fat',1],['cavendish',1],['whole',1],['common',1],['mature',.5],['rolled',.5],['natural',.5],['lactose free',-1]];
 /* Every word typed has to appear in the brand or name; closer and shorter matches first. */
 function localSearch(q){
   if(!LOCAL.d) return [];
   if(!LOCAL.idx){ LOCAL.idx=LOCAL.d.map(r=>normS((r[2]||'')+' '+r[1])); LOCAL.cmp=LOCAL.idx.map(s=>s.replace(/ /g,'')); LOCAL.voc=null; }
   const ws=wordsOf(q); if(!ws.length) return [];
-  const hits=[], rank=(i,near)=>{ const s=LOCAL.idx[i], at=s.indexOf(ws[0]);    // generic foods ahead of brands for plain searches
-    return (at<0?20:at)+s.length/40-(isAfcd(LOCAL.d[i])?1.5:0)+(near?100:0); };
+  const typed=ws.join(' '), isTyped=w=>ws.some(x=>w.startsWith(x) || x.startsWith(w));
+  const hits=[], rank=(i,near)=>{ const s=LOCAL.idx[i], at=s.indexOf(ws[0]), gen=isAfcd(LOCAL.d[i]), pad=' '+s+' ';    // generic foods ahead of brands for plain searches
+    let r=(at<0?20:at)+s.length/40-(gen?1.5:0)+(near?100:0);
+    if(ws.length>1 && pad.includes(' '+typed+' ')) r=Math.min(r,s.length/40+1)-1;                       // the words together, as typed
+    if(gen){ s.split(' ').forEach(w=>{ if(ODD.has(w) && !isTyped(w)) r+=2.5; }); PLAIN.forEach(([w,n])=>{ if(pad.includes(' '+w+' ')) r-=n; });
+      if(typed.length>2 && !pad.includes(' '+ws[0]+' ') && !pad.includes(' '+ws[0]+'s ')) r+=2; }      // egg isn't eggplant
+    else if(!(LOCAL.d[i][4]>0)) r+=4;                                                                  // a product with no energy listed
+    return r; };
   for(let i=0;i<LOCAL.idx.length;i++){ const s=LOCAL.idx[i], c=LOCAL.cmp[i];
     if(ws.every(w=>s.includes(w)||c.includes(w))) hits.push([rank(i,false),i]); }
   if(hits.length<8){                                  // few exact matches: look for close spellings too
@@ -5145,11 +5201,16 @@ async function lookupCode(code){
   const saved=P().foods.find(f=>f.bc===code) || P().foods.find(f=>(f.ob||[]).includes(code)), here=!saved && (l=>l && (savedFor(l)||l))(localCode(code));
   if(saved||here){ sfx('confirm'); return open(saved||here,{}); }
   scStat('LOOKING UP '+code+'\u2026');
+  /* 190: not found (or no connection): make it a food here, with the barcode already on it, or scan again */
+  const offer=()=>{ const r=sq('.scres'); if(!r || !r.isConnected) return;
+    r.innerHTML='<button class="btn ghost" id="scAgain">SCAN AGAIN</button><button class="btn" id="scNew">ADD THIS FOOD</button>';
+    $('scAgain').onclick=()=>{ sfx('tap'); startScan(); };
+    $('scNew').onclick=()=>open({id:'', n:'', sv:'', k:0, p:0, c:0, f:0, x:{}, bc:code},{create:true}); };
   try{
     const f=await offLookup(code);
     if(f){ sfx('confirm'); scStat(''); return open(savedFor(f)||f,{}); }
-    sfx('nope'); scStat('NO MATCH FOR '+code,true);
-  }catch(e){ dbg('SCAN','lookup',code,e); sfx('nope'); scStat('LOOKUP FAILED \u2014 CHECK THE CONNECTION',true); }
+    sfx('nope'); scStat('NO MATCH FOR '+code,true); offer();
+  }catch(e){ dbg('SCAN','lookup',code,e); sfx('nope'); scStat('LOOKUP FAILED \u2014 CHECK THE CONNECTION',true); offer(); }
 }
 
 /* ---------- search: everything on the phone, as you type ----------
@@ -5246,7 +5307,7 @@ function paintResults(){
   const L=$('osList'), list=ADD.results.slice(0,40);
   L.innerHTML=(list.length?'<div class="lh">Results</div>':'')+list.map((f,i)=>foodRow(f,i)).join('');
   const pick=i=>{ const f=ADD.results[i]; return (f.bc && P().foods.find(x=>x.bc===f.bc))||f; };
-  bindRows(L,i=>openQty(pick(i),{}),i=>{ const f=pick(i); quickAdd(f,1,'',P().foods.includes(f)?f.id:''); });
+  bindRows(L,i=>openQty(pick(i),{}),i=>{ const f=pick(i); return plusFood(f,P().foods.includes(f)?f.id:''); });
 }
 /* Nothing typed: Recent, the last 11 foods. Searching: every food of yours that matches,
    from the last 30 days first, then saved foods, each at the amount you last had it. */
@@ -5263,7 +5324,7 @@ function paintRecent(q){
   const logged=e=>!e.meal && e.m!==undefined;        // a diary entry, rather than a saved food or meal
   const food=e=>logged(e)?(P().foods.find(f=>f.id===e.fid)||{id:'', n:e.n, ...(e.b?{b:e.b}:{}), sv:e.sv, k:e.k, p:e.p, c:e.c, f:e.f, x:e.x, bc:''}):e;
   bindRows(L,i=>list[i].meal?openCombo(list[i].c):openQty(food(list[i]),logged(list[i])?{q:list[i].q, w:list[i].w}:{}),
-    i=>{ const e=list[i]; if(e.meal) return quickMeal(e.c); const f=food(e); logged(e)?quickAdd(f,e.q,e.w,P().foods.includes(f)?f.id:''):quickAdd(f,1,'',f.id); },
+    i=>{ const e=list[i]; if(e.meal) return quickMeal(e.c); const f=food(e); return logged(e)?quickAdd(f,e.q,e.w,P().foods.includes(f)?f.id:''):plusFood(f,f.id); },
     i=>{ const e=list[i];                           // swipe a logged food away (Recent or Your foods); saved foods are deleted in Settings
       if(e.meal){ P().rh['m:'+e.c.id]=Date.now(); touch(); toast('REMOVED FROM RECENT'); }
       else if(logged(e)){ P().rh[logKey(e)]=Date.now(); touch(); toast('REMOVED FROM '+(mine?'YOUR FOODS':'RECENT')); }
